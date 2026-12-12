@@ -123,9 +123,9 @@
 
 <div id="stats">
     <div id="hearts"></div>
-    <div class="bar"><div class="label">🍗 Голод</div><div class="track"><div class="fill" id="fillHunger"></div></div></div>
-    <div class="bar"><div class="label">💧 Жажда</div><div class="track"><div class="fill" id="fillThirst"></div></div></div>
-    <div class="bar"><div class="label">⚡ Энергия</div><div class="track"><div class="fill" id="fillEnergy"></div></div></div>
+    <div class="bar" id="barHunger"><div class="label">🍗 Голод</div><div class="track"><div class="fill" id="fillHunger"></div></div></div>
+    <div class="bar" id="barThirst"><div class="label">💧 Жажда</div><div class="track"><div class="fill" id="fillThirst"></div></div></div>
+    <div class="bar" id="barEnergy"><div class="label">⚡ Энергия</div><div class="track"><div class="fill" id="fillEnergy"></div></div></div>
     <div id="statWarning"></div>
 </div>
 
@@ -472,13 +472,24 @@ const warnEl = document.getElementById('statWarning'); const appleEl = document.
 function updateStatsHUD() {
     const full = Math.floor(stats.hp / 10); heartsEl.textContent = '❤️'.repeat(full) + '🖤'.repeat(10 - full);
     fills.hunger.style.width = stats.hunger + '%'; fills.thirst.style.width = stats.thirst + '%'; fills.energy.style.width = stats.energy + '%';
+
+    const statsPanel = document.getElementById('stats');
+    if (mode === 'creative') {
+        statsPanel.style.display = 'none';
+    } else {
+        statsPanel.style.display = 'block';
+        // В выживании скрываем только энергию (оставляем голод и жажду)
+        const energyBar = document.getElementById('barEnergy');
+        if (energyBar) energyBar.style.display = 'none'; 
+    }
+
     appleEl.textContent = '🍎 × ' + (mode === 'creative' ? '∞' : (inv.apples || 0)); bandEl.textContent = '🧻 × ' + (mode === 'creative' ? '∞' : (inv.bandages || 0)); injBand.textContent = '🧻 Бинты: ' + (mode === 'creative' ? '∞' : (inv.bandages || 0));
-    const warns = []; if (stats.hunger <= 0) warns.push('Ты голоден!'); if (stats.thirst <= 0) warns.push('Ты хочешь пить!'); if (stats.energy <= 0) warns.push('Нет сил прыгать!'); warnEl.textContent = warns.join(' '); updateInjuriesUI();
+    const warns = []; if (stats.hunger <= 0) warns.push('Ты голоден!'); if (stats.thirst <= 0) warns.push('Ты хочешь пить!'); warnEl.textContent = warns.join(' '); updateInjuriesUI();
 }
 function updateInjuriesUI() { if (!injuries.length) { injList.innerHTML = '<div class="inj-item" style="border-color:#66c266;">✅ Всё в порядке</div>'; return; } injList.innerHTML = injuries.map(i => '<div class="inj-item ' + i.type + '"><b>' + INJ_NAMES[i.type] + '</b><br><span style="color:#aaa;font-size:12px;">' + INJ_DESC[i.type] + '</span></div>').join(''); }
 function hasInjury(type) { return injuries.some(i => i.type === type); }
 function survivalTick(dt, moving, inWater) {
-    if (mode === 'creative') { updateStatsHUD(); return; }
+    if (mode === 'creative') { stats.hp = 100; stats.hunger = 100; stats.thirst = 100; stats.energy = 100; updateStatsHUD(); return; }
     stats.hunger = Math.max(0, stats.hunger - 0.35 * dt); stats.thirst = Math.max(0, stats.thirst - 0.5 * dt);
     if (moving) stats.energy = Math.max(0, stats.energy - 1.2 * dt); else stats.energy = Math.min(100, stats.energy + 3.5 * dt);
     if (inWater) stats.thirst = Math.min(100, stats.thirst + 6 * dt);
@@ -516,6 +527,7 @@ document.getElementById('respawnBtn').addEventListener('click', () => {
     player.feet.set(0, terrainHeight(0, 0) + 1.01, 0); player.velocityY = 0; dead = false;
     document.getElementById('deathScreen').style.display = 'none'; document.body.requestPointerLock(); updateStatsHUD();
 });
+
 // ================== ИНВЕНТАРЬ ==================
 let inv = safeLoad('mineLegacy_inv', '{}') || {};
 if (inv.apples === undefined) inv.apples = 2; if (inv.bandages === undefined) inv.bandages = 3;
@@ -672,7 +684,12 @@ function updateNpcs(dt) {
 const enemies = []; const enemyMat = new THREE.MeshLambertMaterial({ color: 0x2a0a3a }); const enemyEyeMat = new THREE.MeshBasicMaterial({ color: 0xff2222 });
 function spawnEnemy() {
     const ang = Math.random() * Math.PI * 2, dist = 14 + Math.random() * 14; const x = Math.round(player.feet.x + Math.cos(ang) * dist), z = Math.round(player.feet.z + Math.sin(ang) * dist);
-    const h = groundHeight(x, z); if (h <= SEA) return; if (getBlock(x, h, z) !== 0) return;
+    const h = groundHeight(x, z); 
+    if (h <= SEA) return; 
+    // Не спавним на листве и бревнах
+    const blockAt = getBlock(x, h - 1, z); 
+    if (blockAt === 4 || blockAt === 5 || blockAt === 0) return; 
+
     const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.35), enemyMat); body.position.y = 1.1; g.add(body);
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), enemyMat); head.position.y = 1.85; g.add(head);
     const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), enemyEyeMat); eyeL.position.set(-0.13, 1.9, 0.29); g.add(eyeL); const eyeR = eyeL.clone(); eyeR.position.x = 0.13; g.add(eyeR);
@@ -687,7 +704,12 @@ function updateEnemies(dt) {
         const e = enemies[i]; const dx = player.feet.x - e.pos.x; const dz = player.feet.z - e.pos.z; const dist = Math.hypot(dx, dz);
         if (nightFactor < 0.4 || dist > 50) { scene.remove(e.group); enemies.splice(i, 1); continue; }
         if (dist > 1.2) { const step = e.speed * dt; e.pos.x += dx / dist * step; e.pos.z += dz / dist * step; e.group.rotation.y = Math.atan2(dx, dz); }
-        e.pos.y = groundHeight(Math.floor(e.pos.x), Math.floor(e.pos.z)); e.group.position.copy(e.pos); e.swing += dt * 8; const sw = Math.sin(e.swing) * 0.6; e.legL.rotation.x = sw; e.legR.rotation.x = -sw; e.armL.rotation.x = -sw * 0.8; e.armR.rotation.x = sw * 0.8;
+        
+        // Запрещаем мобам подниматься выше 2 блоков от их изначальной высоты (чтобы не залазили на деревья)
+        const targetY = groundHeight(Math.floor(e.pos.x), Math.floor(e.pos.z));
+        if (Math.abs(targetY - e.pos.y) < 3) { e.pos.y = targetY; } else { e.pos.x -= (dx / dist) * (e.speed * dt); e.pos.z -= (dz / dist) * (e.speed * dt); } 
+
+        e.group.position.copy(e.pos); e.swing += dt * 8; const sw = Math.sin(e.swing) * 0.6; e.legL.rotation.x = sw; e.legR.rotation.x = -sw; e.armL.rotation.x = -sw * 0.8; e.armR.rotation.x = sw * 0.8;
         e.attackCd -= dt; if (dist < 1.4 && e.attackCd <= 0 && mode !== 'creative') { e.attackCd = 1.2; stats.hp = Math.max(0, stats.hp - 6); injuries.push({ type: 'bleed', t: 12 }); playSound(110, 0.15, 'sawtooth'); updateStatsHUD(); if (stats.hp <= 0) die(); }
     }
 }
@@ -793,9 +815,30 @@ function centerRay() { const dir = lookDir(); const origin = new THREE.Vector3(p
 
 document.addEventListener('mousedown', e => {
     if (!locked || uiOpen || chatActive) return; centerRay();
-    const remoteMeshes = []; onlinePlayers.forEach(rp => remoteMeshes.push(rp.group)); const pvpHits = raycaster.intersectObjects(remoteMeshes, true);
-    if (pvpHits.length > 0) { const hitGroup = pvpHits[0].object.parent; let targetId = null; onlinePlayers.forEach((rp, id) => { if (rp.group === hitGroup) targetId = id; }); if (targetId && ws && ws.readyState === 1) { ws.send(JSON.stringify({ type: 'hit', target: targetId, dmg: 10 })); mineSwing = 0.3; playSound(300, 0.1, 'sawtooth'); } return; }
-    const list = []; chunks.forEach(c => { if (c.mesh) list.push(c.mesh); }); const hits = raycaster.intersectObjects(list);
+    
+    // --- ИСПРАВЛЕННЫЙ PVP ---
+    const remoteGroups = []; 
+    onlinePlayers.forEach(rp => remoteGroups.push(rp.group)); 
+    const pvpHits = raycaster.intersectObjects(remoteGroups, true); // true = проверять детей (голову, тело)
+    
+    if (pvpHits.length > 0) { 
+        let hitObj = pvpHits[0].object;
+        let targetId = null;
+        onlinePlayers.forEach((rp, id) => { 
+            if (rp.group === hitObj || rp.group === hitObj.parent) targetId = id; 
+        }); 
+        
+        if (targetId && ws && ws.readyState === 1) { 
+            ws.send(JSON.stringify({ type: 'hit', target: targetId, dmg: 10 })); 
+            mineSwing = 0.3; 
+            playSound(300, 0.1, 'sawtooth'); 
+        } 
+        return; 
+    }
+    // --- КОНЕЦ PVP ---
+
+    const list = []; chunks.forEach(c => { if (c.mesh) list.push(c.mesh); }); 
+    const hits = raycaster.intersectObjects(list);
     if (!hits.length) return; const n = hits[0].face.normal; const bx = Math.floor(hits[0].point.x - n.x * 0.5); const by = Math.floor(hits[0].point.y - n.y * 0.5); const bz = Math.floor(hits[0].point.z - n.z * 0.5);
     if (e.button === 0) {
         if (by === 0) { playSound(90, 0.1); return; } const type = mineBlock(bx, by, bz);

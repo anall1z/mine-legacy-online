@@ -54,6 +54,8 @@ wss.on('connection', ws => {
                 broadcast({ type: 'block', x: data.x, y: data.y, z: data.z, b: data.b }, id);
             } else if (data.type === 'chat') {
                 broadcast({ type: 'chat', name: p.name, text: data.text }, null);
+            } else if (data.type === 'ping') {
+                ws.send(JSON.stringify({ type: 'pong', time: data.time }));
             } else if (data.type === 'hit') {
                 const targetWs = Array.from(wss.clients).find(c => c._id === data.target);
                 if (targetWs && targetWs.readyState === 1) {

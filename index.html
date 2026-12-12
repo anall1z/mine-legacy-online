@@ -1136,6 +1136,11 @@ document.getElementById('texClear').addEventListener('click', () => { drawTile(t
 const versionListEl = document.getElementById('versionList');
 function renderVersionList() { versionListEl.innerHTML = '<div class="verhint">Кликни по версии</div>'; VERSION_HISTORY.slice().sort((a, b) => parseFloat(b.v) - parseFloat(a.v)).forEach(item => { const d = document.createElement('div'); const isCurrent = Math.abs(parseFloat(item.v) - gameVersion) < 0.01; d.className = 'ver' + (isCurrent ? ' current' : ''); d.innerHTML = '<b>v' + item.v + '</b> ' + (isCurrent ? '— текущая' : '') + '<div class="desc">' + item.desc + '</div>'; if (!isCurrent) d.addEventListener('click', () => switchVersion(parseFloat(item.v))); versionListEl.appendChild(d); }); }
 function switchVersion(v) { gameVersion = v; safeSave('mineLegacy_gameVersion', v); document.getElementById('verLabel').textContent = v.toFixed(1); document.getElementById('currentVersion').textContent = v.toFixed(1); renderVersionList(); applyVersionUI(); }
+const gameVersion = 0.9;
+const VERSION_HISTORY = [
+    { v: '0.9', desc: 'Онлайн, блоки, чат, PvP, никнеймы' },
+    { v: '0.8', desc: 'Крафт 3×3, звуки, мобы' }
+];
 document.getElementById('verLabel').textContent = gameVersion.toFixed(1); document.getElementById('currentVersion').textContent = gameVersion.toFixed(1);
 document.getElementById('versionBar').addEventListener('click', () => { versionListEl.style.display = versionListEl.style.display === 'block' ? 'none' : 'block'; });
 function applyVersionUI() { updateModeBtn(); updateHotbarUI(); updateStatsHUD(); }

@@ -24,7 +24,6 @@ wss.on('connection', ws => {
     players.set(id, { id, name: 'Игрок' + id, x: 0, y: 5, z: 0, yaw: 0 });
     ws._id = id;
 
-    // Синхронизация времени суток (единый цикл для всех)
     const total = 300 + 150; 
     const cycleTime = (Date.now() / 1000) % total; 
 

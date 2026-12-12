@@ -2,22 +2,18 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Mine Legacy v0.9 (Online)</title>
+<title>Mine Legacy v0.9</title>
 <style>
     * { box-sizing: border-box; }
     body { margin: 0; overflow: hidden; font-family: Arial, sans-serif; }
     canvas { display: block; }
-    #errorBox { display: none; position: absolute; top: 0; left: 0; right: 0; z-index: 100;
-        background: #b71c1c; color: white; padding: 10px 14px; font-size: 14px; font-family: monospace; white-space: pre-wrap; }
-    #blocker, #deathScreen { position: absolute; width: 100%; height: 100%;
-        background: rgba(10, 15, 25, 0.75); display: flex; justify-content: center; align-items: center; z-index: 20; }
+    #errorBox { display: none; position: absolute; top: 0; left: 0; right: 0; z-index: 100; background: #b71c1c; color: white; padding: 10px 14px; font-size: 14px; font-family: monospace; white-space: pre-wrap; }
+    #blocker, #deathScreen { position: absolute; width: 100%; height: 100%; background: rgba(10, 15, 25, 0.75); display: flex; justify-content: center; align-items: center; z-index: 20; }
     #deathScreen { display: none; background: rgba(60, 0, 0, 0.6); }
     #menu { text-align: center; color: white; }
     #menu h1 { font-size: 52px; margin: 0 0 8px; letter-spacing: 4px; text-shadow: 3px 3px 0 #2a2a2a; }
     #menu .subtitle { color: #ffd54f; margin-bottom: 30px; font-size: 14px; }
-    .menu-btn { display: block; width: 280px; margin: 10px auto; padding: 14px; font-size: 18px; color: white;
-        cursor: pointer; background: #6b6b6b; border: 2px solid #333;
-        border-top-color: #a0a0a0; border-left-color: #a0a0a0; box-shadow: 0 4px 0 #333; }
+    .menu-btn { display: block; width: 280px; margin: 10px auto; padding: 14px; font-size: 18px; color: white; cursor: pointer; background: #6b6b6b; border: 2px solid #333; border-top-color: #a0a0a0; border-left-color: #a0a0a0; box-shadow: 0 4px 0 #333; }
     .menu-btn:hover { background: #7d8f5a; }
     #deathScreen h1 { color: white; font-size: 40px; margin-bottom: 4px; }
     #settings { display: none; color: white; background: rgba(20,20,20,0.92); padding: 24px; border: 2px solid #555; width: 500px; max-height: 82vh; overflow-y: auto; }
@@ -30,29 +26,14 @@
     .setting-row input[type=range] { width: 170px; }
     .setting-value { color: #ffd54f; min-width: 40px; text-align: right; }
     .back-btn { margin-top: 16px; width: 100%; }
-    #versionBar { position: absolute; bottom: 0; left: 0; z-index: 25; background: rgba(0,0,0,0.7);
-        color: #aaa; padding: 6px 14px; font-size: 14px; cursor: pointer; border-top-right-radius: 6px; }
+    #versionBar { position: absolute; bottom: 0; left: 0; z-index: 25; background: rgba(0,0,0,0.7); color: #aaa; padding: 6px 14px; font-size: 14px; cursor: pointer; border-top-right-radius: 6px; }
     #versionBar:hover { color: white; }
-    #versionList { display: none; position: absolute; bottom: 34px; left: 0; background: rgba(15,15,15,0.95);
-        border: 1px solid #555; width: 400px; padding: 10px; color: #ddd; text-align: left; max-height: 420px; overflow-y: auto; }
-    #versionList .verhint { font-size: 12px; color: #888; padding: 2px 8px 6px; }
-    #versionList .ver { padding: 8px; border-bottom: 1px solid #333; cursor: pointer; }
-    #versionList .ver:hover { background: rgba(255,255,255,0.08); }
-    #versionList .ver:last-child { border-bottom: none; }
-    #versionList .ver b { color: #ffd54f; }
-    #versionList .ver .desc { font-size: 13px; color: #999; margin-top: 3px; }
-    #versionList .ver.current { background: rgba(90,125,58,0.3); cursor: default; }
-    #versionList .ver .play { color: #9ccc65; font-size: 12px; }
-    #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        color: white; font-size: 22px; z-index: 5; pointer-events: none; text-shadow: 1px 1px 2px black; }
-    #info { position: absolute; top: 10px; left: 10px; color: white; font-size: 12px; z-index: 5;
-        text-shadow: 1px 1px 2px black; white-space: pre-line; }
-    #clock { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5;
-        color: white; font-size: 16px; text-shadow: 1px 1px 2px black; display: none; }
+    #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 22px; z-index: 5; pointer-events: none; text-shadow: 1px 1px 2px black; }
+    #info { position: absolute; top: 10px; left: 10px; color: white; font-size: 12px; z-index: 5; text-shadow: 1px 1px 2px black; white-space: pre-line; }
+    #clock { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; color: white; font-size: 16px; text-shadow: 1px 1px 2px black; display: none; }
     #minimap { position: absolute; top: 90px; left: 10px; z-index: 6; border: 2px solid rgba(255,255,255,0.5); }
     #hotbar { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; z-index: 5; }
-    .slot { width: 46px; height: 46px; border: 2px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.4);
-        display: flex; justify-content: center; align-items: center; font-size: 22px; color: white; position: relative; cursor: pointer; }
+    .slot { width: 46px; height: 46px; border: 2px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; font-size: 22px; color: white; position: relative; cursor: pointer; }
     .slot.active { border-color: white; background: rgba(255,255,255,0.2); }
     .slot .cnt { position: absolute; bottom: 1px; right: 3px; font-size: 10px; color: #ffd54f; text-shadow: 1px 1px 1px black; }
     .slot .num { position: absolute; top: 1px; left: 3px; font-size: 9px; color: rgba(255,255,255,0.6); }
@@ -66,9 +47,7 @@
     .bar .fill { height: 100%; width: 100%; transition: width 0.2s; }
     #fillHunger { background: #c98a3d; } #fillThirst { background: #3da7d9; } #fillEnergy { background: #e8d44d; }
     #statWarning { color: #ff8a80; font-size: 13px; text-shadow: 1px 1px 2px black; min-height: 16px; margin-top: 4px; }
-    #injPanel, .panelBox { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30;
-        background: rgba(20, 25, 35, 0.94); border: 2px solid #666; color: white; padding: 18px 24px; width: 430px;
-        max-height: 72vh; overflow-y: auto; text-align: left; }
+    #injPanel, .panelBox { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30; background: rgba(20, 25, 35, 0.94); border: 2px solid #666; color: white; padding: 18px 24px; width: 430px; max-height: 72vh; overflow-y: auto; text-align: left; }
     #injPanel h3, .panelBox h3 { margin: 0 0 10px; text-align: center; }
     .inj-item { padding: 6px 8px; margin: 5px 0; border-left: 3px solid #999; background: rgba(0,0,0,0.3); font-size: 14px; }
     .inj-item.bleed { border-color: #e53935; } .inj-item.bruise { border-color: #ffb74d; } .inj-item.fracture { border-color: #9575cd; }
@@ -76,34 +55,28 @@
     .panelBox .closeX { position: absolute; top: 6px; right: 10px; cursor: pointer; color: #aaa; font-size: 18px; }
     .panelBox .closeX:hover { color: white; }
     .inv-grid { display: grid; grid-template-columns: repeat(9, 46px); gap: 4px; justify-content: center; }
-    .inv-cell { width: 46px; height: 46px; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.35);
-        display: flex; justify-content: center; align-items: center; font-size: 22px; position: relative; cursor: pointer; user-select: none; }
+    .inv-cell { width: 46px; height: 46px; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.35); display: flex; justify-content: center; align-items: center; font-size: 22px; position: relative; cursor: pointer; user-select: none; }
     .inv-cell:hover { background: rgba(255,255,255,0.15); }
     .inv-cell.dragover { border-color: #9ccc65; background: rgba(156,204,101,0.25); }
     .inv-cell .cnt { position: absolute; bottom: 1px; right: 3px; font-size: 10px; color: #ffd54f; text-shadow: 1px 1px 1px black; }
     .inv-sep { grid-column: 1 / -1; height: 4px; }
     .inv-hint { font-size: 12px; color: #aaa; text-align: center; margin-top: 10px; }
-    .recipe { display: flex; justify-content: space-between; align-items: center; border: 1px solid #555;
-        padding: 8px 10px; margin: 6px 0; background: rgba(0,0,0,0.3); font-size: 14px; gap: 8px; }
+    .recipe { display: flex; justify-content: space-between; align-items: center; border: 1px solid #555; padding: 8px 10px; margin: 6px 0; background: rgba(0,0,0,0.3); font-size: 14px; gap: 8px; }
     .recipe button { padding: 6px 12px; cursor: pointer; background: #5a7d3a; border: 1px solid #333; color: white; font-size: 13px; }
     .recipe button:disabled { background: #555; cursor: default; color: #999; }
     .craft-grid { display: grid; grid-template-columns: repeat(3, 46px); gap: 4px; justify-content: center; margin: 10px 0; }
-    .craft-cell { width: 46px; height: 46px; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.35);
-        display: flex; justify-content: center; align-items: center; font-size: 22px; cursor: pointer; position: relative; user-select: none; }
+    .craft-cell { width: 46px; height: 46px; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.35); display: flex; justify-content: center; align-items: center; font-size: 22px; cursor: pointer; position: relative; user-select: none; }
     .craft-cell:hover { background: rgba(255,255,255,0.15); }
     .craft-cell .cnt { position: absolute; bottom: 1px; right: 3px; font-size: 10px; color: #ffd54f; }
-    .craft-result { width: 46px; height: 46px; border: 2px solid #9ccc65; background: rgba(156,204,101,0.2);
-        display: flex; justify-content: center; align-items: center; font-size: 22px; margin: 0 auto; position: relative; }
+    .craft-result { width: 46px; height: 46px; border: 2px solid #9ccc65; background: rgba(156,204,101,0.2); display: flex; justify-content: center; align-items: center; font-size: 22px; margin: 0 auto; position: relative; }
     .craft-arrow { text-align: center; color: #aaa; font-size: 20px; margin: 6px 0; }
     .furn-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; font-size: 15px; }
     .furn-row button { padding: 6px 14px; cursor: pointer; background: #b06a2a; border: 1px solid #333; color: white; font-size: 14px; }
     .furn-row button:disabled { background: #555; color: #999; cursor: default; }
     #furnTrack { height: 12px; background: rgba(0,0,0,0.5); border: 1px solid #777; margin-top: 8px; }
     #furnFill { height: 100%; width: 0%; background: #ff9800; }
-    #debug { display: none; position: absolute; bottom: 10px; right: 10px; z-index: 6;
-        background: rgba(0,0,0,0.6); color: #7fff7f; padding: 8px 12px; font-family: monospace; font-size: 12px; white-space: pre; border-radius: 4px; }
-    #texView { width: 192px; height: 192px; image-rendering: pixelated; cursor: crosshair;
-        border: 1px solid #777; display: block; margin: 0 auto 8px; background: #111; }
+    #debug { display: none; position: absolute; bottom: 10px; right: 10px; z-index: 6; background: rgba(0,0,0,0.6); color: #7fff7f; padding: 8px 12px; font-family: monospace; font-size: 12px; white-space: pre; border-radius: 4px; }
+    #texView { width: 192px; height: 192px; image-rendering: pixelated; cursor: crosshair; border: 1px solid #777; display: block; margin: 0 auto 8px; background: #111; }
     .texbtns { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
     .texbtns button { padding: 6px 10px; cursor: pointer; background: #444; border: 1px solid #777; color: white; font-size: 13px; }
     #chatContainer { position: absolute; bottom: 80px; left: 10px; width: 400px; max-height: 300px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; z-index: 10; }
@@ -111,6 +84,11 @@
     .chat-msg.fade { opacity: 0; }
     #chatInput { display: none; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 400px; padding: 10px; background: rgba(0,0,0,0.8); color: white; border: 2px solid #555; font-size: 16px; z-index: 40; outline: none; }
     .nameTag { position: absolute; color: white; font-size: 12px; text-shadow: 1px 1px 2px black; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap; z-index: 2; }
+    #tabMenu { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 20, 25, 0.85); border: 2px solid #555; border-radius: 8px; padding: 20px; color: white; z-index: 50; width: 450px; text-align: center; font-family: Arial, sans-serif; }
+    #tabMenu h2 { margin: 0 0 15px; color: #ffd54f; font-size: 22px; }
+    .tab-player-row { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #333; font-size: 16px; }
+    .tab-player-row:last-child { border-bottom: none; }
+    .ping-good { color: #9ccc65; } .ping-mid { color: #ffd54f; } .ping-bad { color: #ff8a80; }
 </style>
 </head>
 <body>
@@ -168,6 +146,11 @@
 <div id="chatContainer"></div>
 <input type="text" id="chatInput" maxlength="60" autocomplete="off">
 
+<div id="tabMenu">
+    <h2>Игроки онлайн</h2>
+    <div id="tabList"></div>
+</div>
+
 <div id="blocker">
     <div id="menu">
         <h1>MINE LEGACY</h1>
@@ -186,63 +169,38 @@
             <button class="tab-btn" data-tab="game">Игра</button>
         </div>
         <div class="panel active" id="panel-graphics">
-            <div class="setting-row"><span>Дальность прорисовки (чанки)</span>
-                <input type="range" id="setRender" min="2" max="6" value="4"><span class="setting-value" id="valRender">4</span></div>
+            <div class="setting-row"><span>Дальность прорисовки (чанки)</span><input type="range" id="setRender" min="2" max="6" value="4"><span class="setting-value" id="valRender">4</span></div>
             <div class="setting-row"><span>Тени</span><input type="checkbox" id="setShadows" checked></div>
-            <div class="setting-row"><span>Разрешение</span>
-                <select id="setQuality">
-                    <option value="0.5">50% (быстро)</option>
-                    <option value="0.75">75%</option>
-                    <option value="1" selected>100%</option>
-                </select></div>
-            <div class="setting-row"><span>Поле зрения</span>
-                <input type="range" id="setFov" min="60" max="100" value="75"><span class="setting-value" id="valFov">75</span></div>
+            <div class="setting-row"><span>Разрешение</span><select id="setQuality"><option value="0.5">50% (быстро)</option><option value="0.75">75%</option><option value="1" selected>100%</option></select></div>
+            <div class="setting-row"><span>Поле зрения</span><input type="range" id="setFov" min="60" max="100" value="75"><span class="setting-value" id="valFov">75</span></div>
         </div>
         <div class="panel" id="panel-controls">
-            <div class="setting-row"><span>Чувствительность мыши</span>
-                <input type="range" id="setSens" min="1" max="10" value="5"><span class="setting-value" id="valSens">5</span></div>
+            <div class="setting-row"><span>Чувствительность мыши</span><input type="range" id="setSens" min="1" max="10" value="5"><span class="setting-value" id="valSens">5</span></div>
             <div class="setting-row"><span>Инверсия оси Y</span><input type="checkbox" id="setInvert"></div>
             <div class="setting-row"><span>Ходьба / прыжок</span><span>WASD / Пробел</span></div>
             <div class="setting-row"><span>Инвентарь</span><span>E</span></div>
             <div class="setting-row"><span>Меню</span><span>M</span></div>
             <div class="setting-row"><span>Чат</span><span>T</span></div>
+            <div class="setting-row"><span>Таблица игроков</span><span>Tab</span></div>
             <div class="setting-row"><span>Режим камеры</span><span>V</span></div>
-            <div class="setting-row"><span>Состояние персонажа</span><span>Tab</span></div>
             <div class="setting-row"><span>Бинт</span><span>B</span></div>
-            <div class="setting-row"><span>Режим разработчика</span><span>F2</span></div>
         </div>
         <div class="panel" id="panel-sound">
-            <div class="setting-row"><span>Громкость</span>
-                <input type="range" id="setVolume" min="0" max="100" value="60"><span class="setting-value" id="valVolume">60</span></div>
+            <div class="setting-row"><span>Громкость</span><input type="range" id="setVolume" min="0" max="100" value="60"><span class="setting-value" id="valVolume">60</span></div>
             <div class="setting-row"><span>Проверить звук</span><button class="menu-btn" id="testSound" style="width:120px;margin:0;padding:6px;">▶ Тест</button></div>
         </div>
-        <div class="panel" id="panel-textures">
-            <div class="setting-row"><span>Набор текстур</span>
-                <select id="texPack"><option value="classic">Классические</option><option value="custom">Свои</option></select></div>
-            <div class="setting-row"><span>Какой блок рисуем</span><select id="texBlock"></select></div>
-            <div class="setting-row"><span>Цвет кисти</span><input type="color" id="texColor" value="#88aa55"></div>
-            <canvas id="texView" width="16" height="16"></canvas>
-            <div class="inv-hint">Рисуй мышкой. Правая кнопка стирает.</div>
-            <div class="texbtns">
-                <button id="texClear">Стереть тайл</button>
-                <button id="texReset">Сбросить всё</button>
-            </div>
-        </div>
         <div class="panel" id="panel-game">
-            <div class="setting-row"><span>Режим игры</span>
-                <select id="setMode"><option value="survival">Выживание</option><option value="creative">Творческий</option></select></div>
-            <div class="setting-row"><span>Полёт (творческий)</span><span>Пробел — вверх, Shift — вниз</span></div>
+            <div class="setting-row"><span>Режим игры</span><select id="setMode"><option value="survival">Выживание</option><option value="creative">Творческий</option></select></div>
             <div class="setting-row"><span>Ваш никнейм</span><input type="text" id="setName" value="Игрок" maxlength="12"></div>
         </div>
         <button class="menu-btn back-btn" id="backBtn">Назад</button>
     </div>
-    <div id="versionBar">Версия <b id="verLabel">0.9</b> ▲<div id="versionList"></div></div>
+    <div id="versionBar">Версия <b id="verLabel">0.9</b></div>
 </div>
 
 <div id="deathScreen">
     <div style="text-align:center;color:white;">
         <h1>☠️ Вы умерли</h1>
-        <p style="margin-bottom:20px;">Следи за здоровьем, голодом и жаждой!</p>
         <button class="menu-btn" id="respawnBtn">Возродиться</button>
     </div>
 </div>
@@ -316,12 +274,10 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(settings.quality); renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.shadowMap.enabled = settings.shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
-
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 const sunlight = new THREE.DirectionalLight(0xffffff, 0.9); sunlight.position.set(40, 80, 30); sunlight.castShadow = settings.shadows;
-sunlight.shadow.mapSize.set(2048, 2048); sunlight.shadow.radius = 2; sunlight.shadow.bias = -0.0005;
-sunlight.shadow.camera.left = -40; sunlight.shadow.camera.right = 40; sunlight.shadow.camera.top = 40; sunlight.shadow.camera.bottom = -40;
+sunlight.shadow.mapSize.set(2048, 2048); sunlight.shadow.bias = -0.0005; sunlight.shadow.camera.left = -40; sunlight.shadow.camera.right = 40; sunlight.shadow.camera.top = 40; sunlight.shadow.camera.bottom = -40;
 scene.add(sunlight); scene.add(sunlight.target);
 const ambientLight = new THREE.AmbientLight(0xbfd4e0, 0.55); scene.add(ambientLight); scene.add(new THREE.HemisphereLight(0x87ceeb, 0x5a4a2a, 0.35));
 
@@ -372,10 +328,8 @@ const atlasTex = new THREE.CanvasTexture(atlasCanvas);
 atlasTex.magFilter = THREE.NearestFilter; atlasTex.minFilter = THREE.NearestFilter; atlasTex.generateMipmaps = false;
 const chunkMaterial = new THREE.MeshStandardMaterial({ map: atlasTex, vertexColors: true, roughness: 0.9, metalness: 0.0 });
 const waterMat = new THREE.MeshStandardMaterial({ color: 0x2a6dbd, transparent: true, opacity: 0.55, roughness: 0.15, metalness: 0.3, side: THREE.DoubleSide });
-
-const BLOCK_NAMES = { 1: 'Трава', 2: 'Земля', 3: 'Камень', 4: 'Бревно', 5: 'Листва', 6: 'Доски', 7: 'Песок', 8: 'Стекло', 9: 'Верстак', 10: 'Печка', 11: 'Каменный кирпич' };
+const BLOCK_NAMES = { 1: 'Трава', 2: 'Земля', 3: 'Камень', 4: 'Бревно', 5: 'Листва', 6: 'Доски', 7: 'Песок', 8: 'Стекло', 9: 'Верстак', 10: 'Печка', 11: 'Кирпич' };
 const BLOCK_ICONS = { 1: '🟩', 2: '🟫', 3: '⬜', 4: '🪵', 5: '🌿', 6: '🟧', 7: '🟨', 8: '🔷', 9: '🛠️', 10: '🔥', 11: '🧱' };
-
 // ================== МИР ==================
 const CH = 16; const SEA = 2; const edits = new Map(); const editsMaxY = new Map(); const heightCache = new Map(); const treeCache = new Map(); const chunks = new Map();
 let editsDirty = false; let editsSaveTimer = 0;
@@ -408,12 +362,9 @@ function getBlock(x, y, z) {
 function groundHeight(x, z) { for (let y = 40; y >= 0; y--) if (getBlock(x, y, z) !== 0) return y + 1; return SEA + 1; }
 
 const faceDefs = [
-    { dir: [-1, 0, 0], corners: [[0,1,0,0,1],[0,0,0,0,0],[0,1,1,1,1],[0,0,1,1,0]] },
-    { dir: [ 1, 0, 0], corners: [[1,1,1,0,1],[1,0,1,0,0],[1,1,0,1,1],[1,0,0,1,0]] },
-    { dir: [ 0,-1, 0], corners: [[1,0,1,1,0],[0,0,1,0,0],[1,0,0,1,1],[0,0,0,0,1]] },
-    { dir: [ 0, 1, 0], corners: [[0,1,1,1,1],[1,1,1,0,1],[0,1,0,1,0],[1,1,0,0,0]] },
-    { dir: [ 0, 0,-1], corners: [[1,0,0,0,0],[0,0,0,1,0],[1,1,0,0,1],[0,1,0,1,1]] },
-    { dir: [ 0, 0, 1], corners: [[0,0,1,0,0],[1,0,1,1,0],[0,1,1,0,1],[1,1,1,1,1]] }
+    { dir: [-1, 0, 0], corners: [[0,1,0,0,1],[0,0,0,0,0],[0,1,1,1,1],[0,0,1,1,0]] }, { dir: [ 1, 0, 0], corners: [[1,1,1,0,1],[1,0,1,0,0],[1,1,0,1,1],[1,0,0,1,0]] },
+    { dir: [ 0,-1, 0], corners: [[1,0,1,1,0],[0,0,1,0,0],[1,0,0,1,1],[0,0,0,0,1]] }, { dir: [ 0, 1, 0], corners: [[0,1,1,1,1],[1,1,1,0,1],[0,1,0,1,0],[1,1,0,0,0]] },
+    { dir: [ 0, 0,-1], corners: [[1,0,0,0,0],[0,0,0,1,0],[1,1,0,0,1],[0,1,0,1,1]] }, { dir: [ 0, 0, 1], corners: [[0,0,1,0,0],[1,0,1,1,0],[0,1,1,0,1],[1,1,1,1,1]] }
 ];
 function tileFor(type, dir) { if (type === 1) return dir[1] === 1 ? 0 : dir[1] === -1 ? 2 : 1; return type > 0 && type <= 11 ? type : 5; }
 function solidForAO(x, y, z) { const k = x + ',' + y + ',' + z; const e = edits.get(k); if (e !== undefined) return e !== 0; return y <= terrainHeight(x, z); }
@@ -478,7 +429,6 @@ function updateStatsHUD() {
         statsPanel.style.display = 'none';
     } else {
         statsPanel.style.display = 'block';
-        // В выживании скрываем только энергию (оставляем голод и жажду)
         const energyBar = document.getElementById('barEnergy');
         if (energyBar) energyBar.style.display = 'none'; 
     }
@@ -574,27 +524,20 @@ function makeInvCell(area, index, item) {
 // ================== КРАФТ И ПЕЧКА ==================
 let craftGrid = new Array(9).fill(null);
 const CRAFT_RECIPES = [
-    { pattern: ['W  ', '   ', '   '], key: { W: 4 }, out: { id: 6, n: 4 }, label: 'Доски ×4' },
-    { pattern: ['PP ', 'PP ', '   '], key: { P: 6 }, out: { id: 9, n: 1 }, label: 'Верстак' },
-    { pattern: ['SSS', 'S S', 'SSS'], key: { S: 3 }, out: { id: 10, n: 1 }, label: 'Печка' },
-    { pattern: ['SS ', 'SS ', '   '], key: { S: 3 }, out: { id: 11, n: 4 }, label: 'Кирпич ×4' },
-    { pattern: ['SSS', ' P ', ' P '], key: { S: 3, P: 6 }, out: { tool: 'pick', n: 1 }, label: '⛏️ Кирка' },
-    { pattern: ['SS ', 'SP ', ' P '], key: { S: 3, P: 6 }, out: { tool: 'axe', n: 1 }, label: '🪓 Топор' },
-    { pattern: [' S ', ' S ', ' P '], key: { S: 3, P: 6 }, out: { tool: 'sword', n: 1 }, label: '🗡️ Меч' }
+    { pattern: ['W  ', '   ', '   '], key: { W: 4 }, out: { id: 6, n: 4 }, label: 'Доски ×4' }, { pattern: ['PP ', 'PP ', '   '], key: { P: 6 }, out: { id: 9, n: 1 }, label: 'Верстак' },
+    { pattern: ['SSS', 'S S', 'SSS'], key: { S: 3 }, out: { id: 10, n: 1 }, label: 'Печка' }, { pattern: ['SS ', 'SS ', '   '], key: { S: 3 }, out: { id: 11, n: 4 }, label: 'Кирпич ×4' },
+    { pattern: ['SSS', ' P ', ' P '], key: { S: 3, P: 6 }, out: { tool: 'pick', n: 1 }, label: '⛏️ Кирка' }, { pattern: ['SS ', 'SP ', ' P '], key: { S: 3, P: 6 }, out: { tool: 'axe', n: 1 }, label: '🪓 Топор' }, { pattern: [' S ', ' S ', ' P '], key: { S: 3, P: 6 }, out: { tool: 'sword', n: 1 }, label: '🗡️ Меч' }
 ];
 const craftPanel = document.getElementById('craftPanel'); const craftGridEl = document.getElementById('craftGrid'); const craftResultEl = document.getElementById('craftResult'); const craftList = document.getElementById('craftList');
 function matchRecipe() {
     const grid = []; for (let r = 0; r < 3; r++) { grid.push([]); for (let c = 0; c < 3; c++) { const cell = craftGrid[r * 3 + c]; grid[r].push(cell ? cell.id : 0); } }
-    for (const rec of CRAFT_RECIPES) {
-        for (let offR = 0; offR <= 2; offR++) for (let offC = 0; offC <= 2; offC++) {
-            let ok = true; for (let r = 0; r < 3 && ok; r++) for (let c = 0; c < 3 && ok; c++) {
-                const pr = r - offR, pc = c - offC; let want = 0;
-                if (pr >= 0 && pr < 3 && pc >= 0 && pc < 3) { const ch = rec.pattern[pr][pc]; if (ch !== ' ') want = rec.key[ch]; }
-                const have = grid[r][c]; if (want === 0 && have !== 0) ok = false; if (want !== 0 && have !== want) ok = false;
-            }
-            if (ok) return rec;
+    for (const rec of CRAFT_RECIPES) { for (let offR = 0; offR <= 2; offR++) for (let offC = 0; offC <= 2; offC++) {
+        let ok = true; for (let r = 0; r < 3 && ok; r++) for (let c = 0; c < 3 && ok; c++) {
+            const pr = r - offR, pc = c - offC; let want = 0; if (pr >= 0 && pr < 3 && pc >= 0 && pc < 3) { const ch = rec.pattern[pr][pc]; if (ch !== ' ') want = rec.key[ch]; }
+            const have = grid[r][c]; if (want === 0 && have !== 0) ok = false; if (want !== 0 && have !== want) ok = false;
         }
-    }
+        if (ok) return rec;
+    } }
     return null;
 }
 function refreshCraftPanel() {
@@ -612,8 +555,7 @@ function refreshCraftPanel() {
     const rec = matchRecipe();
     if (rec) {
         craftResultEl.innerHTML = rec.out.tool ? (rec.out.tool === 'pick' ? '⛏️' : rec.out.tool === 'axe' ? '🪓' : '🗡️') : (BLOCK_ICONS[rec.out.id] || '❓') + '<span class="cnt">' + (rec.out.n > 1 ? rec.out.n : '') + '</span>';
-        craftResultEl.style.cursor = 'pointer';
-        craftResultEl.onclick = () => {
+        craftResultEl.style.cursor = 'pointer'; craftResultEl.onclick = () => {
             if (!matchRecipe()) return; for (let i = 0; i < 9; i++) { if (craftGrid[i]) { craftGrid[i].count--; if (craftGrid[i].count <= 0) craftGrid[i] = null; } }
             if (rec.out.tool) inv[rec.out.tool] = 1; else addItem(rec.out.id, rec.out.n);
             saveInv(); playSound(660, 0.15, 'sine'); refreshCraftPanel(); updateHotbarUI();
@@ -685,11 +627,8 @@ const enemies = []; const enemyMat = new THREE.MeshLambertMaterial({ color: 0x2a
 function spawnEnemy() {
     const ang = Math.random() * Math.PI * 2, dist = 14 + Math.random() * 14; const x = Math.round(player.feet.x + Math.cos(ang) * dist), z = Math.round(player.feet.z + Math.sin(ang) * dist);
     const h = groundHeight(x, z); 
-    if (h <= SEA) return; 
-    // Не спавним на листве и бревнах
-    const blockAt = getBlock(x, h - 1, z); 
+    if (h <= SEA) return; const blockAt = getBlock(x, h - 1, z); 
     if (blockAt === 4 || blockAt === 5 || blockAt === 0) return; 
-
     const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.35), enemyMat); body.position.y = 1.1; g.add(body);
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), enemyMat); head.position.y = 1.85; g.add(head);
     const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), enemyEyeMat); eyeL.position.set(-0.13, 1.9, 0.29); g.add(eyeL); const eyeR = eyeL.clone(); eyeR.position.x = 0.13; g.add(eyeR);
@@ -704,11 +643,8 @@ function updateEnemies(dt) {
         const e = enemies[i]; const dx = player.feet.x - e.pos.x; const dz = player.feet.z - e.pos.z; const dist = Math.hypot(dx, dz);
         if (nightFactor < 0.4 || dist > 50) { scene.remove(e.group); enemies.splice(i, 1); continue; }
         if (dist > 1.2) { const step = e.speed * dt; e.pos.x += dx / dist * step; e.pos.z += dz / dist * step; e.group.rotation.y = Math.atan2(dx, dz); }
-        
-        // Запрещаем мобам подниматься выше 2 блоков от их изначальной высоты (чтобы не залазили на деревья)
         const targetY = groundHeight(Math.floor(e.pos.x), Math.floor(e.pos.z));
         if (Math.abs(targetY - e.pos.y) < 3) { e.pos.y = targetY; } else { e.pos.x -= (dx / dist) * (e.speed * dt); e.pos.z -= (dz / dist) * (e.speed * dt); } 
-
         e.group.position.copy(e.pos); e.swing += dt * 8; const sw = Math.sin(e.swing) * 0.6; e.legL.rotation.x = sw; e.legR.rotation.x = -sw; e.armL.rotation.x = -sw * 0.8; e.armR.rotation.x = sw * 0.8;
         e.attackCd -= dt; if (dist < 1.4 && e.attackCd <= 0 && mode !== 'creative') { e.attackCd = 1.2; stats.hp = Math.max(0, stats.hp - 6); injuries.push({ type: 'bleed', t: 12 }); playSound(110, 0.15, 'sawtooth'); updateStatsHUD(); if (stats.hp <= 0) die(); }
     }
@@ -767,13 +703,10 @@ texView.addEventListener('mousedown', e => { texPainting = true; texPaintCell(e,
 document.getElementById('texClear').addEventListener('click', () => { drawTile(texTile, [128, 128, 128], 30); atlasTex.needsUpdate = true; drawTexPreview(); });
 
 // ================== ВЕРСИИ ==================
-const gameVersion = 0.9;
-const VERSION_HISTORY = [{ v: '0.9', desc: 'Онлайн, блоки, чат, PvP' }];
-const versionListEl = document.getElementById('versionList');
-function renderVersionList() { versionListEl.innerHTML = '<div class="verhint">Кликни по версии</div>'; VERSION_HISTORY.slice().sort((a, b) => parseFloat(b.v) - parseFloat(a.v)).forEach(item => { const d = document.createElement('div'); const isCurrent = Math.abs(parseFloat(item.v) - gameVersion) < 0.01; d.className = 'ver' + (isCurrent ? ' current' : ''); d.innerHTML = '<b>v' + item.v + '</b> ' + (isCurrent ? '— текущая' : '') + '<div class="desc">' + item.desc + '</div>'; if (!isCurrent) d.addEventListener('click', () => switchVersion(parseFloat(item.v))); versionListEl.appendChild(d); }); }
-function switchVersion(v) { gameVersion = v; safeSave('mineLegacy_gameVersion', v); document.getElementById('verLabel').textContent = v.toFixed(1); document.getElementById('currentVersion').textContent = v.toFixed(1); renderVersionList(); applyVersionUI(); }
+const gameVersion = 0.9; const VERSION_HISTORY = [{ v: '0.9', desc: 'Онлайн, блоки, чат, PvP' }];
+function renderVersionList() { }
+function switchVersion(v) { gameVersion = v; safeSave('mineLegacy_gameVersion', v); document.getElementById('verLabel').textContent = v.toFixed(1); document.getElementById('currentVersion').textContent = v.toFixed(1); applyVersionUI(); }
 document.getElementById('verLabel').textContent = gameVersion.toFixed(1); document.getElementById('currentVersion').textContent = gameVersion.toFixed(1);
-document.getElementById('versionBar').addEventListener('click', () => { versionListEl.style.display = versionListEl.style.display === 'block' ? 'none' : 'block'; });
 function applyVersionUI() { updateModeBtn(); updateHotbarUI(); updateStatsHUD(); }
 
 // ================== КАМЕРА ==================
@@ -800,8 +733,19 @@ document.addEventListener('keydown', e => {
     if (e.code === 'F2') { e.preventDefault(); debugOn = !debugOn; document.getElementById('debug').style.display = debugOn ? 'block' : 'none'; hitbox.visible = debugOn; }
     if (e.code === 'Tab') { const p = document.getElementById('injPanel'); if (p.style.display === 'block') closePanels(); else { openPanel(p); updateInjuriesUI(); } }
     if (e.code.startsWith('Digit')) { const n = Number(e.code.slice(5)); if (n >= 1 && n <= 9) selectSlot(n - 1); }
+    
+    // НОВОЕ: Таблица игроков (Tab)
+    if (e.code === 'Tab') {
+        e.preventDefault();
+        const tabEl = document.getElementById('tabMenu');
+        if (tabEl.style.display === 'block') tabEl.style.display = 'none';
+        else { tabEl.style.display = 'block'; updateTabMenu(); }
+    }
 });
-document.addEventListener('keyup', e => keys[e.code] = false);
+document.addEventListener('keyup', e => {
+    keys[e.code] = false;
+    if (e.code === 'Tab') { document.getElementById('tabMenu').style.display = 'none'; }
+});
 document.addEventListener('mousemove', e => { if (!locked || chatActive) return; const sens = settings.sens * 0.0004; yaw -= e.movementX * sens; pitch -= e.movementY * sens * (settings.invert ? -1 : 1); pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch)); });
 
 // ================== ДОБЫЧА ==================
@@ -815,30 +759,9 @@ function centerRay() { const dir = lookDir(); const origin = new THREE.Vector3(p
 
 document.addEventListener('mousedown', e => {
     if (!locked || uiOpen || chatActive) return; centerRay();
-    
-    // --- ИСПРАВЛЕННЫЙ PVP ---
-    const remoteGroups = []; 
-    onlinePlayers.forEach(rp => remoteGroups.push(rp.group)); 
-    const pvpHits = raycaster.intersectObjects(remoteGroups, true); // true = проверять детей (голову, тело)
-    
-    if (pvpHits.length > 0) { 
-        let hitObj = pvpHits[0].object;
-        let targetId = null;
-        onlinePlayers.forEach((rp, id) => { 
-            if (rp.group === hitObj || rp.group === hitObj.parent) targetId = id; 
-        }); 
-        
-        if (targetId && ws && ws.readyState === 1) { 
-            ws.send(JSON.stringify({ type: 'hit', target: targetId, dmg: 10 })); 
-            mineSwing = 0.3; 
-            playSound(300, 0.1, 'sawtooth'); 
-        } 
-        return; 
-    }
-    // --- КОНЕЦ PVP ---
-
-    const list = []; chunks.forEach(c => { if (c.mesh) list.push(c.mesh); }); 
-    const hits = raycaster.intersectObjects(list);
+    const remoteGroups = []; onlinePlayers.forEach(rp => remoteGroups.push(rp.group)); const pvpHits = raycaster.intersectObjects(remoteGroups, true); 
+    if (pvpHits.length > 0) { let hitObj = pvpHits[0].object; let targetId = null; onlinePlayers.forEach((rp, id) => { if (rp.group === hitObj || rp.group === hitObj.parent) targetId = id; }); if (targetId && ws && ws.readyState === 1) { ws.send(JSON.stringify({ type: 'hit', target: targetId, dmg: 10 })); mineSwing = 0.3; playSound(300, 0.1, 'sawtooth'); } return; }
+    const list = []; chunks.forEach(c => { if (c.mesh) list.push(c.mesh); }); const hits = raycaster.intersectObjects(list);
     if (!hits.length) return; const n = hits[0].face.normal; const bx = Math.floor(hits[0].point.x - n.x * 0.5); const by = Math.floor(hits[0].point.y - n.y * 0.5); const bz = Math.floor(hits[0].point.z - n.z * 0.5);
     if (e.button === 0) {
         if (by === 0) { playSound(90, 0.1); return; } const type = mineBlock(bx, by, bz);
@@ -854,7 +777,7 @@ document.querySelectorAll('.closeX').forEach(x => x.addEventListener('click', ()
 
 // ================== ОТЛАДКА И ВОДА ==================
 let debugOn = false, fps = 0, frameCount = 0, fpsTime = 0; const debugEl = document.getElementById('debug');
-function updateDebug(dt) { frameCount++; fpsTime += dt; if (fpsTime >= 0.5) { fps = Math.round(frameCount / fpsTime); frameCount = 0; fpsTime = 0; if (debugOn) { const info = renderer.info.render; debugEl.textContent = 'Mine Legacy Debug\nFPS: ' + fps + '\nПозиция: ' + player.feet.x.toFixed(1) + ', ' + player.feet.y.toFixed(1) + ', ' + player.feet.z.toFixed(1) + '\nЧанков: ' + chunks.size + '\nИгроков: ' + onlinePlayers.size; } } }
+function updateDebug(dt) { frameCount++; fpsTime += dt; if (fpsTime >= 0.5) { fps = Math.round(frameCount / fpsTime); frameCount = 0; fpsTime = 0; if (debugOn) { const info = renderer.info.render; debugEl.textContent = 'Mine Legacy Debug\nFPS: ' + fps + '\nПозиция: ' + player.feet.x.toFixed(1) + ', ' + player.feet.y.toFixed(1) + ', ' + player.feet.z.toFixed(1) + '\nЧанков: ' + chunks.size + '\nИгроков: ' + (onlinePlayers.size + (myId ? 1 : 0)); } } }
 function isInWater() { const p = player.feet; const x = Math.floor(p.x), z = Math.floor(p.z); const feetBlock = getBlock(x, Math.floor(p.y + 0.1), z); const waistBlock = getBlock(x, Math.floor(p.y + 0.8), z); return feetBlock === 0 && waistBlock === 0 && p.y + 0.8 <= SEA + 0.95 && p.y + 0.1 > SEA - 2; }
 function eyeInWater() { const x = Math.floor(player.feet.x), z = Math.floor(player.feet.z); const y = player.feet.y + 1.6; return terrainHeight(x, z) < y && y <= SEA + 0.9 && getBlock(x, Math.floor(y), z) === 0; }
 
@@ -924,7 +847,7 @@ function update() {
 
         playerModel.visible = cameraMode !== 0; hitbox.position.set(player.feet.x, player.feet.y + 0.9, player.feet.z);
         survivalTick(dt, moving, inWater); updateNpcs(dt);
-        if (!ws || ws.readyState !== 1) updateEnemies(dt); // Мобы только в одиночной игре
+        if (!ws || ws.readyState !== 1) updateEnemies(dt); 
         mmTimer -= dt; if (mmTimer <= 0) { drawMinimap(); mmTimer = 0.25; }
     }
     
@@ -936,18 +859,26 @@ function update() {
     renderer.render(scene, camera);
 }
 
+function updateTabMenu() {
+    const list = document.getElementById('tabList');
+    if (!list) return; list.innerHTML = '';
+    const selfRow = document.createElement('div'); selfRow.className = 'tab-player-row';
+    selfRow.innerHTML = `<span>👤 ${settings.name} (Вы)</span><span class="ping-good">0 ms</span>`; list.appendChild(selfRow);
+    onlinePlayers.forEach((rp, id) => {
+        const row = document.createElement('div'); row.className = 'tab-player-row';
+        let ping = rp.ping || 0; let pingClass = ping < 50 ? 'ping-good' : ping < 120 ? 'ping-mid' : 'ping-bad';
+        row.innerHTML = `<span>👤 ${rp.name || 'Игрок'}</span><span class="${pingClass}">${ping} ms</span>`; list.appendChild(row);
+    });
+}
+
 // ================== ОНЛАЙН ==================
 const ONLINE_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
 const onlinePlayers = new Map(); let myId = null, ws = null;
-
 function addChatMsg(name, text) {
-    const d = document.createElement('div'); d.className = 'chat-msg';
-    d.innerHTML = name ? `<b>${name}:</b> ${text}` : text;
-    document.getElementById('chatContainer').appendChild(d);
-    setTimeout(() => { d.classList.add('fade'); setTimeout(() => d.remove(), 1000); }, 8000);
+    const d = document.createElement('div'); d.className = 'chat-msg'; d.innerHTML = name ? `<b>${name}:</b> ${text}` : text;
+    document.getElementById('chatContainer').appendChild(d); setTimeout(() => { d.classList.add('fade'); setTimeout(() => d.remove(), 1000); }, 8000);
     document.getElementById('chatContainer').scrollTop = 9999;
 }
-
 function connectOnline() {
     if (ws && ws.readyState <= 1) return;
     try {
@@ -966,6 +897,8 @@ function connectOnline() {
             else if (data.type === 'block') { const k = data.x + ',' + data.y + ',' + data.z; edits.set(k, data.b); if (data.b !== 0) editsMaxY.set(data.x + ',' + data.z, Math.max(editsMaxY.get(data.x + ',' + data.z) || 0, data.y)); rebuildAround(data.x, data.z); }
             else if (data.type === 'chat') { addChatMsg(data.name, data.text); playSound(600, 0.1, 'sine'); }
             else if (data.type === 'hit') { if (data.target === myId) { stats.hp = Math.max(0, stats.hp - data.dmg); updateStatsHUD(); playSound(150, 0.2, 'sawtooth'); if (stats.hp <= 0) die(); } }
+            else if (data.type === 'pong') { }
+            else if (data.type === 'player_ping') { const rp = onlinePlayers.get(data.id); if (rp) rp.ping = data.ping; }
         };
         ws.onclose = () => { const b = document.getElementById('onlineStatus'); if (b) { b.textContent = '🌐 Онлайн: отключён'; b.style.color = '#ff8a80'; } setTimeout(connectOnline, 3000); };
         ws.onerror = () => {};
@@ -980,12 +913,13 @@ function addRemotePlayer(p) {
     onlinePlayers.set(p.id, { group: g, target: new THREE.Vector3(p.x, p.y, p.z), yaw: p.yaw || 0, nameEl });
 }
 setInterval(() => { if (ws && ws.readyState === 1 && myId) ws.send(JSON.stringify({ type: 'move', x: player.feet.x, y: player.feet.y, z: player.feet.z, yaw })); }, 100);
+setInterval(() => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'ping', time: Date.now() })); }, 2000);
 const onlineBtn = document.createElement('button'); onlineBtn.className = 'menu-btn'; onlineBtn.textContent = 'Онлайн'; onlineBtn.addEventListener('click', connectOnline);
 const statusEl = document.createElement('div'); statusEl.id = 'onlineStatus'; statusEl.style.cssText = 'color:#aaa;font-size:13px;margin-top:8px;'; statusEl.textContent = '🌐 Онлайн: не подключён';
 document.getElementById('menu').appendChild(onlineBtn); document.getElementById('menu').appendChild(statusEl);
 
 // ================== СТАРТ ==================
-renderVersionList(); applyVersionUI(); drawDefaultAtlas(); atlasTex.needsUpdate = true; update();
+applyVersionUI(); drawDefaultAtlas(); atlasTex.needsUpdate = true; update();
 </script>
 </body>
 </html>

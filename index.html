@@ -231,7 +231,36 @@ if (!document.getElementById('minimap')) {
 if (!document.getElementById('texView')) {
     let c = document.createElement('canvas'); c.id = 'texView'; c.width = 16; c.height = 16; document.body.appendChild(c);
 }
-
+// СПАСАТЕЛЬНЫЙ БЛОК
+(function createMissingUI() {
+    function ensure(tag, id, css, parent) {
+        if (!document.getElementById(id)) {
+            let el = document.createElement(tag);
+            el.id = id;
+            if (css) el.style.cssText = css;
+            (parent || document.body).appendChild(el);
+        }
+    }
+    ensure('div', 'settings', 'display:none;');
+    ensure('input', 'setRender', '', document.getElementById('settings'));
+    ensure('input', 'setFov', '', document.getElementById('settings'));
+    ensure('input', 'setSens', '', document.getElementById('settings'));
+    ensure('input', 'setVolume', '', document.getElementById('settings'));
+    ensure('input', 'setShadows', '', document.getElementById('settings'));
+    ensure('input', 'setInvert', '', document.getElementById('settings'));
+    ensure('select', 'setQuality', '', document.getElementById('settings'));
+    ensure('select', 'setMode', '', document.getElementById('settings'));
+    ensure('input', 'setName', '', document.getElementById('settings'));
+    ensure('div', 'panel-textures', '', document.getElementById('settings'));
+    ensure('select', 'texPack', '', document.getElementById('panel-textures'));
+    ensure('select', 'texBlock', '', document.getElementById('panel-textures'));
+    ensure('input', 'texColor', '', document.getElementById('panel-textures'));
+    ensure('button', 'testSound', '', document.getElementById('settings'));
+    ensure('button', 'texClear', '', document.getElementById('panel-textures'));
+    ensure('div', 'hotbar', '', document.body);
+    ensure('div', 'tabList', '', document.body);
+})();
+   
 // ================== ХРАНИЛИЩЕ ==================
 function safeLoad(name, def) {
     try { const raw = localStorage.getItem(name); if (raw === null) return JSON.parse(def); return JSON.parse(raw); }

@@ -421,7 +421,7 @@ const warnEl = document.getElementById('statWarning'); const appleEl = document.
 
 function updateStatsHUD() {
     const full = Math.floor(stats.hp / 10); heartsEl.textContent = '❤️'.repeat(full) + '🖤'.repeat(10 - full);
-    fills.hunger.style.width = stats.hunger + '%'; fills.thirst.style.width = stats.thirst + '%'; fills.energy.style.width = stats.energy + '%';
+    fills.hunger.style.width = stats.hunger + '%'; fills.thirst.style.width = stats.thirst + '%'; 
 
         const statsPanel = document.getElementById('stats');
     if (mode === 'creative') {
@@ -617,7 +617,6 @@ function updateNpcs(dt) {
         n.pos.y = groundHeight(Math.floor(n.pos.x), Math.floor(n.pos.z)); n.swing += dt * (n.walking ? 7 : 1); const sw = Math.sin(n.swing) * (n.walking ? 0.7 : 0.08);
         n.legL.rotation.x = sw; n.legR.rotation.x = -sw; n.armL.rotation.x = -sw * 0.7; n.armR.rotation.x = sw * 0.7; n.group.position.copy(n.pos); n.group.rotation.y = n.yaw;
     }
-}
 
 // ================== ВРАЖДЕБНЫЕ МОБЫ ==================
 const enemies = []; const enemyMat = new THREE.MeshLambertMaterial({ color: 0x2a0a3a }); const enemyEyeMat = new THREE.MeshBasicMaterial({ color: 0xff2222 });

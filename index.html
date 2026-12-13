@@ -650,27 +650,35 @@ function updateEnemies(dt) {
 // ================== МИНИ-КАРТА ==================
 const MM_RANGE = 32;
 let mmCanvas = document.getElementById('minimap');
-if (!mmCanvas) {
-    mmCanvas = document.createElement('canvas');
-    mmCanvas.id = 'minimap';
-    mmCanvas.width = 128; mmCanvas.height = 128;
-    mmCanvas.style.cssText = 'position:absolute;top:90px;left:10px;z-index:6;border:2px solid rgba(255,255,255,0.5);';
-    document.body.appendChild(mmCanvas);
-}
-const mmCtx = mmCanvas.getContext('2d');
-let mmTimer = 0;
-function drawMinimap() {
-    const size = mmCanvas.width; const px = Math.floor(player.feet.x), pz = Math.floor(player.feet.z); const cell = size / (MM_RANGE * 2);
-    for (let mx = -MM_RANGE; mx < MM_RANGE; mx++) for (let mz = -MM_RANGE; mz < MM_RANGE; mz++) {
-        const wx = px + mx, wz = pz + mz; const h = terrainHeight(wx, wz); let color;
-        if (h <= SEA) color = '#2a6dbd'; else { const t = getBlock(wx, h, wz); color = t === 1 ? '#6ea844' : t === 2 ? '#866043' : t === 3 ? '#7d7d7d' : t === 7 ? '#dbcb8e' : '#5a7d3a'; }
-        mmCtx.fillStyle = color; mmCtx.fillRect((mx + MM_RANGE) * cell, (mz + MM_RANGE) * cell, cell + 1, cell + 1);
+
+// Проверка: если элемента нет, просто отключаем миникарту
+if (mmCanvas) {
+    const mmCtx = mmCanvas.getContext('2d');
+    let mmTimer = 0;
+    function drawMinimap() {
+        const size = mmCanvas.width; const px = Math.floor(player.feet.x), pz = Math.floor(player.feet.z); const cell = size / (MM_RANGE * 2);
+        for (let mx = -MM_RANGE; mx < MM_RANGE; mx++) for (let mz = -MM_RANGE; mz < MM_RANGE; mz++) {
+            const wx = px + mx, wz = pz + mz; const h = terrainHeight(wx, wz); let color;
+            if (h <= SEA) color = '#2a6dbd'; else { const t = getBlock(wx, h, wz); color = t === 1 ? '#6ea844' : t === 2 ? '#866043' : t === 3 ? '#7d7d7d' : t === 7 ? '#dbcb8e' : '#5a7d3a'; }
+            mmCtx.fillStyle = color; mmCtx.fillRect((mx + MM_RANGE) * cell, (mz + MM_RANGE) * cell, cell + 1, cell + 1);
+        }
+        mmCtx.fillStyle = '#ffd54f'; npcs.forEach(n => { const mx = Math.round(n.pos.x) - px, mz = Math.round(n.pos.z) - pz; if (Math.abs(mx) < MM_RANGE && Math.abs(mz) < MM_RANGE) mmCtx.fillRect((mx + MM_RANGE) * cell - 1, (mz + MM_RANGE) * cell - 1, cell + 2, cell + 2); });
+        mmCtx.fillStyle = '#ff5555'; enemies.forEach(e => { const mx = Math.round(e.pos.x) - px, mz = Math.round(e.pos.z) - pz; if (Math.abs(mx) < MM_RANGE && Math.abs(mz) < MM_RANGE) mmCtx.fillRect((mx + MM_RANGE) * cell - 1, (mz + MM_RANGE) * cell - 1, cell + 2, cell + 2); });
+        const cx = size / 2, cy = size / 2; mmCtx.save(); mmCtx.translate(cx, cy); mmCtx.rotate(-yaw);
+        mmCtx.fillStyle = '#ffffff'; mmCtx.beginPath(); mmCtx.moveTo(0, -6); mmCtx.lineTo(4, 5); mmCtx.lineTo(-4, 5); mmCtx.closePath(); mmCtx.fill(); mmCtx.restore();
+        mmCtx.strokeStyle = 'rgba(255,255,255,0.6)'; mmCtx.strokeRect(0.5, 0.5, size - 1, size - 1);
     }
-    mmCtx.fillStyle = '#ffd54f'; npcs.forEach(n => { const mx = Math.round(n.pos.x) - px, mz = Math.round(n.pos.z) - pz; if (Math.abs(mx) < MM_RANGE && Math.abs(mz) < MM_RANGE) mmCtx.fillRect((mx + MM_RANGE) * cell - 1, (mz + MM_RANGE) * cell - 1, cell + 2, cell + 2); });
-    mmCtx.fillStyle = '#ff5555'; enemies.forEach(e => { const mx = Math.round(e.pos.x) - px, mz = Math.round(e.pos.z) - pz; if (Math.abs(mx) < MM_RANGE && Math.abs(mz) < MM_RANGE) mmCtx.fillRect((mx + MM_RANGE) * cell - 1, (mz + MM_RANGE) * cell - 1, cell + 2, cell + 2); });
-    const cx = size / 2, cy = size / 2; mmCtx.save(); mmCtx.translate(cx, cy); mmCtx.rotate(-yaw);
-    mmCtx.fillStyle = '#ffffff'; mmCtx.beginPath(); mmCtx.moveTo(0, -6); mmCtx.lineTo(4, 5); mmCtx.lineTo(-4, 5); mmCtx.closePath(); mmCtx.fill(); mmCtx.restore();
-    mmCtx.strokeStyle = 'rgba(255,255,255,0.6)'; mmCtx.strokeRect(0.5, 0.5, size - 1, size - 1);
+} else {
+    // Если миникарты нет, создаем пустую функцию, чтобы игра не крашилась
+    function drawMinimap() {}
+}
+
+// Функция обновления миникарты
+let mmTimer = 0;
+function updateMinimapLogic(dt) {
+    if (!mmCanvas) return;
+    mmTimer -= dt;
+    if (mmTimer <= 0) { drawMinimap(); mmTimer = 0.25; }
 }
 
 // ================== МЕНЮ И ВВОД ==================
@@ -855,7 +863,7 @@ function update() {
         playerModel.visible = cameraMode !== 0; hitbox.position.set(player.feet.x, player.feet.y + 0.9, player.feet.z);
         survivalTick(dt, moving, inWater); updateNpcs(dt);
         if (!ws || ws.readyState !== 1) updateEnemies(dt); 
-        mmTimer -= dt; if (mmTimer <= 0) { drawMinimap(); mmTimer = 0.25; }
+        updateMinimapLogic(dt);
     }
     
     onlinePlayers.forEach(rp => {

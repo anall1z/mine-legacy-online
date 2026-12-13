@@ -103,7 +103,6 @@
     <div id="hearts"></div>
     <div class="bar" id="barHunger"><div class="label">🍗 Голод</div><div class="track"><div class="fill" id="fillHunger"></div></div></div>
     <div class="bar" id="barThirst"><div class="label">💧 Жажда</div><div class="track"><div class="fill" id="fillThirst"></div></div></div>
-    <div class="bar" id="barEnergy"><div class="label">⚡ Энергия</div><div class="track"><div class="fill" id="fillEnergy"></div></div></div>
     <div id="statWarning"></div>
 </div>
 
@@ -424,13 +423,11 @@ function updateStatsHUD() {
     const full = Math.floor(stats.hp / 10); heartsEl.textContent = '❤️'.repeat(full) + '🖤'.repeat(10 - full);
     fills.hunger.style.width = stats.hunger + '%'; fills.thirst.style.width = stats.thirst + '%'; fills.energy.style.width = stats.energy + '%';
 
-    const statsPanel = document.getElementById('stats');
+        const statsPanel = document.getElementById('stats');
     if (mode === 'creative') {
         statsPanel.style.display = 'none';
     } else {
         statsPanel.style.display = 'block';
-        const energyBar = document.getElementById('barEnergy');
-        if (energyBar) energyBar.style.display = 'none'; 
     }
 
     appleEl.textContent = '🍎 × ' + (mode === 'creative' ? '∞' : (inv.apples || 0)); bandEl.textContent = '🧻 × ' + (mode === 'creative' ? '∞' : (inv.bandages || 0)); injBand.textContent = '🧻 Бинты: ' + (mode === 'creative' ? '∞' : (inv.bandages || 0));
@@ -651,7 +648,17 @@ function updateEnemies(dt) {
 }
 
 // ================== МИНИ-КАРТА ==================
-const MM_RANGE = 32; const mmCanvas = document.getElementById('minimap'); const mmCtx = mmCanvas.getContext('2d'); let mmTimer = 0;
+const MM_RANGE = 32;
+let mmCanvas = document.getElementById('minimap');
+if (!mmCanvas) {
+    mmCanvas = document.createElement('canvas');
+    mmCanvas.id = 'minimap';
+    mmCanvas.width = 128; mmCanvas.height = 128;
+    mmCanvas.style.cssText = 'position:absolute;top:90px;left:10px;z-index:6;border:2px solid rgba(255,255,255,0.5);';
+    document.body.appendChild(mmCanvas);
+}
+const mmCtx = mmCanvas.getContext('2d');
+let mmTimer = 0;
 function drawMinimap() {
     const size = mmCanvas.width; const px = Math.floor(player.feet.x), pz = Math.floor(player.feet.z); const cell = size / (MM_RANGE * 2);
     for (let mx = -MM_RANGE; mx < MM_RANGE; mx++) for (let mz = -MM_RANGE; mz < MM_RANGE; mz++) {

@@ -241,7 +241,7 @@ if (!document.getElementById('texView')) {
             (parent || document.body).appendChild(el);
         }
     }
-    ensure('div', 'settings', 'display:none;');
+    ensure('div', 'settings', 'display:none; position:absolute; top:0; left:0; z-index:50;');
     ensure('input', 'setRender', '', document.getElementById('settings'));
     ensure('input', 'setFov', '', document.getElementById('settings'));
     ensure('input', 'setSens', '', document.getElementById('settings'));

@@ -318,17 +318,74 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 
 const keys={},chatInput=document.getElementById('chatInput');let chatActive=false;
 document.addEventListener('keydown',e=>{
-if(e.code==='Tab')e.preventDefault();
-if(chatActive){if(e.code==='Enter'){const t=chatInput.value.trim();if(t&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:'chat',text:t}));chatInput.value='';chatInput.style.display='none';chatActive=false;document.body.requestPointerLock();}else if(e.code==='Escape'){chatInput.style.display='none';chatActive=false;document.body.requestPointerLock();}return;}
-if(e.code==='KeyM'){if(uiOpen){closePanels();blocker.style.display='block';showScreen(menuEl);return;}if(locked){document.exitPointerLock();return;}return;}
-if(uiOpen){if(e.code==='KeyE'){closePanels();document.body.requestPointerLock();}return;}
-if(e.code==='KeyT'&&locked){chatActive=true;chatInput.style.display='block';chatInput.focus();document.exitPointerLock();return;}
-keys[e.code]=true;
-if(e.code==='KeyE'){if(invPanel.style.display==='block')closePanels();else{openPanel(invPanel);refreshInvPanel();}}
-if(e.code==='F2'){e.preventDefault();debugOn=!debugOn;document.getElementById('debug').style.display=debugOn?'block':'none';hitbox.visible=debugOn;}
-if(e.code.startsWith('Digit')){const n=Number(e.code.slice(5));if(n>=1&&n<=9)selectSlot(n-1);}
-if(e.code==='Tab'&&locked){const t=document.getElementById('tabMenu');if(t.style.display==='block')t.style.display='none';else{t.style.display='block';updateTabMenu();}}
-});
+    if(e.code==='Tab') e.preventDefault();
+
+    // --- ЧАТ ---
+    if(chatActive){
+        if(e.code==='Enter'){
+            const t=chatInput.value.trim();
+            if(t&&ws&&ws.readyState===1) ws.send(JSON.stringify({type:'chat',text:t}));
+            chatInput.value=''; chatInput.style.display='none'; chatActive=false;
+            document.body.requestPointerLock();
+        } else if(e.code==='Escape'){
+            chatInput.style.display='none'; chatActive=false;
+            document.body.requestPointerLock();
+        }
+        return;
+    }
+
+    // --- МЕНЮ (M) ---
+    if(e.code==='KeyM'){
+        if(uiOpen){ closePanels(); blocker.style.display='block'; showScreen(menuEl); return; }
+        // Выходим из захвата и показываем меню
+        document.exitPointerLock();
+        blocker.style.display='block';
+        showScreen(menuEl);
+        return;
+    }
+
+    // Если открыта панель (инвентарь) — E закрывает
+    if(uiOpen){
+        if(e.code==='KeyE'){ closePanels(); document.body.requestPointerLock(); }
+        return;
+    }
+
+    // --- ЧАТ (T) ---
+    if(e.code==='KeyT' && locked){
+        chatActive=true; chatInput.style.display='block'; chatInput.focus();
+        document.exitPointerLock();
+        return;
+    }
+
+    keys[e.code]=true;
+
+    // --- ИНВЕНТАРЬ (E) ---
+    if(e.code==='KeyE'){
+        if(invPanel.style.display==='block') closePanels();
+        else { openPanel(invPanel); refreshInvPanel(); }
+    }
+
+    // --- ОТЛАДКА (F2) ---
+    if(e.code==='F2'){
+        e.preventDefault();
+        debugOn=!debugOn;
+        document.getElementById('debug').style.display=debugOn?'block':'none';
+        hitbox.visible=debugOn;
+    }
+
+    // --- СЛОТЫ (1–9) ---
+    if(e.code.startsWith('Digit')){
+        const n=Number(e.code.slice(5));
+        if(n>=1&&n<=9) selectSlot(n-1);
+    }
+
+    // --- ТАБЛИЦА ИГРОКОВ (Tab) ---
+    if(e.code==='Tab' && locked){
+        const t=document.getElementById('tabMenu');
+        if(t.style.display==='block'){ t.style.display='none'; }
+        else { t.style.display='block'; updateTabMenu(); }
+    }
+});});
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Tab')document.getElementById('tabMenu').style.display='none';});
 document.addEventListener('mousemove',e=>{if(!locked||chatActive)return;const s=settings.sens*0.0004;yaw-=e.movementX*s;pitch-=e.movementY*s*(settings.invert?-1:1);pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch));});
 

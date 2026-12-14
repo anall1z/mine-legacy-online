@@ -869,7 +869,6 @@ function update() {
         playerModel.visible = cameraMode !== 0; hitbox.position.set(player.feet.x, player.feet.y + 0.9, player.feet.z);
         survivalTick(dt, moving, inWater); updateNpcs(dt);
         if (!ws || ws.readyState !== 1) updateEnemies(dt); 
-        mmTimer -= dt; if (mmTimer <= 0) { drawMinimap(); mmTimer = 0.25; }
     }
     
     onlinePlayers.forEach(rp => {

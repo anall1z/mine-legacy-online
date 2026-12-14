@@ -266,7 +266,7 @@ function safeLoad(name, def) {
     catch (e) { try { return JSON.parse(def); } catch (e2) { return null; } }
 }
 function safeSave(name, val) { try { localStorage.setItem(name, JSON.stringify(val)); } catch (e) {} }
-
+let mmTimer = 0;
 // ================== НАСТРОЙКИ ==================
 const settings = Object.assign(
     { render: 4, shadows: true, quality: 1, fov: 75, sens: 5, invert: false, volume: 60, texPack: 'classic', mode: 'survival', name: 'Игрок' },

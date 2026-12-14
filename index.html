@@ -408,7 +408,17 @@ skinNick.value=skinData.nick||settings.name||'Игрок';
 document.getElementById('skinColor').value=skinData.skin;
 document.getElementById('shirtColor').value=skinData.shirt;
 document.getElementById('eyeColor').value=skinData.eye;
-function drawSkin(){skCtx.fillStyle='#181818';skCtx.fillRect(0,0,200,220);skCtx.fillStyle=skinData.skin;skCtx.fillRect(40,40,50,50);skCtx.fillStyle=skinData.shirt;skCtx.fillRect(40,90,50,70);skCtx.fillStyle='#2b3a55';skCtx.fillRect(40,160,50,50);skCtx.fillStyle=skinData.eye;skCtx.fillRect(55,55,10,10);skCtx.fillRect(70,55,10,10);if(skinData.draw)skCtx.drawImage(skinData.draw,0,0);skCtx.strokeStyle='#555';skCtx.strokeRect(0.5,0.5,199,219);}
+function drawSkin(){
+    skCtx.fillStyle='#181818';skCtx.fillRect(0,0,200,220);
+    skCtx.fillStyle=skinData.skin;skCtx.fillRect(40,40,50,50);
+    skCtx.fillStyle=skinData.shirt;skCtx.fillRect(40,90,50,70);
+    skCtx.fillStyle='#2b3a55';skCtx.fillRect(40,160,50,50);
+    skCtx.fillStyle=skinData.eye;skCtx.fillRect(55,55,10,10);skCtx.fillRect(70,55,10,10);
+    if(skinData.draw && skinData.draw instanceof HTMLCanvasElement){
+        skCtx.drawImage(skinData.draw,0,0);
+    }
+    skCtx.strokeStyle='#555';skCtx.strokeRect(0.5,0.5,199,219);
+}
 drawSkin();
 function colorSkin(){skinData.skin=document.getElementById('skinColor').value;skinData.shirt=document.getElementById('shirtColor').value;skinData.eye=document.getElementById('eyeColor').value;skinMat.color.set(skinData.skin);shirtMat.color.set(skinData.shirt);saveSkin();drawSkin();}
 document.getElementById('skinColor').addEventListener('input',colorSkin);

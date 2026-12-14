@@ -385,7 +385,6 @@ document.addEventListener('keydown',e=>{
         if(t.style.display==='block'){ t.style.display='none'; }
         else { t.style.display='block'; updateTabMenu(); }
     }
-});});
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Tab')document.getElementById('tabMenu').style.display='none';});
 document.addEventListener('mousemove',e=>{if(!locked||chatActive)return;const s=settings.sens*0.0004;yaw-=e.movementX*s;pitch-=e.movementY*s*(settings.invert?-1:1);pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch));});
 

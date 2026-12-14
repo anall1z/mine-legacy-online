@@ -2,20 +2,29 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Mine Legacy v1.0</title>
+<title>Mine Legacy v1.1</title>
 <style>
     * { box-sizing: border-box; }
     body { margin: 0; overflow: hidden; font-family: Arial, sans-serif; }
     canvas { display: block; }
     #errorBox { display: none; position: absolute; top: 0; left: 0; right: 0; z-index: 100; background: #b71c1c; color: white; padding: 10px 14px; font-size: 14px; font-family: monospace; white-space: pre-wrap; }
-    #blocker, #deathScreen { position: absolute; width: 100%; height: 100%; background: rgba(10, 15, 25, 0.75); display: flex; justify-content: center; align-items: center; z-index: 20; }
-    #deathScreen { display: none; background: rgba(60, 0, 0, 0.6); }
+    #blocker { position: absolute; width: 100%; height: 100%; background: rgba(10, 15, 25, 0.85); display: flex; justify-content: center; align-items: center; z-index: 20; }
     #menu { text-align: center; color: white; }
     #menu h1 { font-size: 52px; margin: 0 0 8px; letter-spacing: 4px; text-shadow: 3px 3px 0 #2a2a2a; }
     #menu .subtitle { color: #ffd54f; margin-bottom: 30px; font-size: 14px; }
-    .menu-btn { display: block; width: 280px; margin: 10px auto; padding: 14px; font-size: 18px; color: white; cursor: pointer; background: #6b6b6b; border: 2px solid #333; border-top-color: #a0a0a0; border-left-color: #a0a0a0; box-shadow: 0 4px 0 #333; }
+    .menu-btn { display: block; width: 300px; margin: 10px auto; padding: 14px; font-size: 18px; color: white; cursor: pointer; background: #6b6b6b; border: 2px solid #333; border-top-color: #a0a0a0; border-left-color: #a0a0a0; box-shadow: 0 4px 0 #333; }
     .menu-btn:hover { background: #7d8f5a; }
-    #deathScreen h1 { color: white; font-size: 40px; margin-bottom: 4px; }
+    #statusBar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: #aaa; font-size: 14px; }
+    #statusBar .online { color: #9ccc65; } #statusBar .offline { color: #ff8a80; }
+    #modeWindow { display: none; position: absolute; width: 600px; max-height: 80vh; background: rgba(20, 25, 35, 0.96); border: 2px solid #666; color: white; padding: 24px; z-index: 25; overflow-y: auto; }
+    #modeWindow h2 { margin: 0 0 20px; text-align: center; color: #ffd54f; }
+    .mode-btn { display: block; width: 100%; margin: 10px 0; padding: 16px; font-size: 17px; color: white; cursor: pointer; background: #555; border: 2px solid #333; text-align: left; }
+    .mode-btn:hover { background: #7d8f5a; }
+    .mode-btn small { color: #aaa; display: block; margin-top: 4px; font-size: 12px; }
+    #worldList { margin: 10px 0; }
+    .world-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; margin: 6px 0; background: #333; border: 1px solid #555; }
+    .world-row button { padding: 6px 10px; cursor: pointer; background: #5a7d3a; border: 1px solid #333; color: white; font-size: 13px; margin-left: 6px; }
+    .world-row button.del { background: #b71c1c; }
     #settings { display: none; color: white; background: rgba(20,20,20,0.92); padding: 24px; border: 2px solid #555; width: 500px; max-height: 82vh; overflow-y: auto; }
     #settings h2 { margin: 0 0 16px; text-align: center; }
     .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -26,8 +35,6 @@
     .setting-row input[type=range] { width: 170px; }
     .setting-value { color: #ffd54f; min-width: 40px; text-align: right; }
     .back-btn { margin-top: 16px; width: 100%; }
-    #versionBar { position: absolute; bottom: 0; left: 0; z-index: 25; background: rgba(0,0,0,0.7); color: #aaa; padding: 6px 14px; font-size: 14px; cursor: pointer; border-top-right-radius: 6px; }
-    #versionBar:hover { color: white; }
     #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 22px; z-index: 5; pointer-events: none; text-shadow: 1px 1px 2px black; }
     #info { position: absolute; top: 10px; left: 10px; color: white; font-size: 12px; z-index: 5; text-shadow: 1px 1px 2px black; white-space: pre-line; }
     #clock { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; color: white; font-size: 16px; text-shadow: 1px 1px 2px black; display: none; }
@@ -46,38 +53,16 @@
     .bar .fill { height: 100%; width: 100%; transition: width 0.2s; }
     #fillHunger { background: #c98a3d; } #fillThirst { background: #3da7d9; }
     #statWarning { color: #ff8a80; font-size: 13px; text-shadow: 1px 1px 2px black; min-height: 16px; margin-top: 4px; }
-    #injPanel, .panelBox { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30; background: rgba(20, 25, 35, 0.94); border: 2px solid #666; color: white; padding: 18px 24px; width: 430px; max-height: 72vh; overflow-y: auto; text-align: left; }
-    #injPanel h3, .panelBox h3 { margin: 0 0 10px; text-align: center; }
-    .inj-item { padding: 6px 8px; margin: 5px 0; border-left: 3px solid #999; background: rgba(0,0,0,0.3); font-size: 14px; }
-    .inj-item.bleed { border-color: #e53935; } .inj-item.bruise { border-color: #ffb74d; } .inj-item.fracture { border-color: #9575cd; }
-    #injHint { margin-top: 10px; font-size: 13px; color: #aaa; text-align: center; }
+    #invPanel, .panelBox { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30; background: rgba(20, 25, 35, 0.94); border: 2px solid #666; color: white; padding: 18px 24px; width: 430px; max-height: 72vh; overflow-y: auto; text-align: left; }
+    #invPanel h3, .panelBox h3 { margin: 0 0 10px; text-align: center; }
     .panelBox .closeX { position: absolute; top: 6px; right: 10px; cursor: pointer; color: #aaa; font-size: 18px; }
-    .panelBox .closeX:hover { color: white; }
     .inv-grid { display: grid; grid-template-columns: repeat(9, 46px); gap: 4px; justify-content: center; }
     .inv-cell { width: 46px; height: 46px; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.35); display: flex; justify-content: center; align-items: center; font-size: 22px; position: relative; cursor: pointer; user-select: none; }
     .inv-cell:hover { background: rgba(255,255,255,0.15); }
-    .inv-cell.dragover { border-color: #9ccc65; background: rgba(156,204,101,0.25); }
-    .inv-cell .cnt { position: absolute; bottom: 1px; right: 3px; font-size: 10px; color: #ffd54f; text-shadow: 1px 1px 1px black; }
+    .inv-cell .cnt { position: absolute; bottom: 1px; right: 3px; font-size: 10px; color: #ffd54f; }
     .inv-sep { grid-column: 1 / -1; height: 4px; }
     .inv-hint { font-size: 12px; color: #aaa; text-align: center; margin-top: 10px; }
-    .recipe { display: flex; justify-content: space-between; align-items: center; border: 1px solid #555; padding: 8px 10px; margin: 6px 0; background: rgba(0,0,0,0.3); font-size: 14px; gap: 8px; }
-    .recipe button { padding: 6px 12px; cursor: pointer; background: #5a7d3a; border: 1px solid #333; color: white; font-size: 13px; }
-    .recipe button:disabled { background: #555; cursor: default; color: #999; }
-    .craft-grid { display: grid; grid-template-columns: repeat(3, 46px); gap: 4px; justify-content: center; margin: 10px 0; }
-    .craft-cell { width: 46px; height: 46px; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.35); display: flex; justify-content: center; align-items: center; font-size: 22px; cursor: pointer; position: relative; user-select: none; }
-    .craft-cell:hover { background: rgba(255,255,255,0.15); }
-    .craft-cell .cnt { position: absolute; bottom: 1px; right: 3px; font-size: 10px; color: #ffd54f; }
-    .craft-result { width: 46px; height: 46px; border: 2px solid #9ccc65; background: rgba(156,204,101,0.2); display: flex; justify-content: center; align-items: center; font-size: 22px; margin: 0 auto; position: relative; }
-    .craft-arrow { text-align: center; color: #aaa; font-size: 20px; margin: 6px 0; }
-    .furn-row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; font-size: 15px; }
-    .furn-row button { padding: 6px 14px; cursor: pointer; background: #b06a2a; border: 1px solid #333; color: white; font-size: 14px; }
-    .furn-row button:disabled { background: #555; color: #999; cursor: default; }
-    #furnTrack { height: 12px; background: rgba(0,0,0,0.5); border: 1px solid #777; margin-top: 8px; }
-    #furnFill { height: 100%; width: 0%; background: #ff9800; }
     #debug { display: none; position: absolute; bottom: 10px; right: 10px; z-index: 6; background: rgba(0,0,0,0.6); color: #7fff7f; padding: 8px 12px; font-family: monospace; font-size: 12px; white-space: pre; border-radius: 4px; }
-    #texView { width: 192px; height: 192px; image-rendering: pixelated; cursor: crosshair; border: 1px solid #777; display: block; margin: 0 auto 8px; background: #111; }
-    .texbtns { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-    .texbtns button { padding: 6px 10px; cursor: pointer; background: #444; border: 1px solid #777; color: white; font-size: 13px; }
     #chatContainer { position: absolute; bottom: 80px; left: 10px; width: 400px; max-height: 300px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; z-index: 10; }
     .chat-msg { color: white; text-shadow: 1px 1px 2px black; font-size: 14px; margin-bottom: 2px; opacity: 1; transition: opacity 1s; }
     .chat-msg.fade { opacity: 0; }
@@ -99,16 +84,9 @@
 
 <div id="stats">
     <div id="hearts"></div>
-    <div class="bar" id="barHunger"><div class="label">🍗 Голод</div><div class="track"><div class="fill" id="fillHunger"></div></div></div>
-    <div class="bar" id="barThirst"><div class="label">💧 Жажда</div><div class="track"><div class="fill" id="fillThirst"></div></div></div>
+    <div class="bar"><div class="label">🍗 Голод</div><div class="track"><div class="fill" id="fillHunger"></div></div></div>
+    <div class="bar"><div class="label">💧 Жажда</div><div class="track"><div class="fill" id="fillThirst"></div></div></div>
     <div id="statWarning"></div>
-</div>
-
-<div id="injPanel">
-    <h3>🩹 Состояние персонажа</h3>
-    <div id="injList"></div>
-    <div id="injBand" style="margin-top:8px;">🧻 Бинты: 3</div>
-    <div id="injHint">B — использовать бинт</div>
 </div>
 
 <div id="invPanel" class="panelBox" style="width: 500px;">
@@ -116,24 +94,6 @@
     <h3>🎒 Инвентарь</h3>
     <div class="inv-grid" id="invGrid"></div>
     <div class="inv-hint">Перетаскивай предметы мышью. Сверху — рюкзак (27), снизу — хотбар (9).</div>
-</div>
-
-<div id="craftPanel" class="panelBox" style="width: 420px;">
-    <span class="closeX" onclick="closePanels()">✕</span>
-    <h3>🛠️ Верстак 3×3</h3>
-    <div class="craft-grid" id="craftGrid"></div>
-    <div class="craft-arrow">▼</div>
-    <div class="craft-result" id="craftResult">—</div>
-    <div id="craftList"></div>
-    <div class="inv-hint">Клик по ячейке — положить/забрать. Результат появится при совпадении с рецептом.</div>
-</div>
-
-<div id="furnPanel" class="panelBox">
-    <span class="closeX" onclick="closePanels()">✕</span>
-    <h3>🔥 Печка</h3>
-    <div class="furn-row"><span>🟨 Песок: <b id="fSand">0</b></span><button id="smeltBtn">Переплавить в стекло</button></div>
-    <div class="furn-row"><span>🔷 Стекло: <b id="fGlass">0</b></span><span style="color:#aaa;font-size:13px;">5 секунд на плавку</span></div>
-    <div id="furnTrack"><div id="furnFill"></div></div>
 </div>
 
 <div id="debug"></div>
@@ -151,64 +111,51 @@
 <div id="blocker">
     <div id="menu">
         <h1>MINE LEGACY</h1>
-        <div class="subtitle">Версия <span id="currentVersion">1.0</span></div>
+        <div class="subtitle">Версия <span id="currentVersion">1.1</span></div>
         <button class="menu-btn" id="playBtn">Играть</button>
-        <button class="menu-btn" id="modeBtn">Режим: Выживание</button>
         <button class="menu-btn" id="settingsBtn">Настройки</button>
+        <button class="menu-btn" id="exitBtn">Выход</button>
     </div>
+    <div id="statusBar"><span id="onlineStatus" class="offline">● Оффлайн</span></div>
+
+    <div id="modeWindow">
+        <h2>Выбор режима</h2>
+        <button class="mode-btn" id="singleBtn">🌍 Одиночный мир<small>Создавай миры, играй один</small></button>
+        <button class="mode-btn" id="onlineBtn">🌐 Онлайн<small>Подключиться к серверу</small></button>
+        <div id="onlineBlock" style="display:none;">
+            <div class="setting-row"><span>Ваш никнейм</span><input type="text" id="onlineNick" maxlength="12" placeholder="Введите ник"></div>
+            <button class="menu-btn" id="connectOnlineBtn" style="width:100%;">Подключиться</button>
+        </div>
+        <button class="menu-btn" id="backToMenuBtn" style="width:100%;margin-top:20px;">Назад</button>
+    </div>
+
+    <div id="singleWindow" style="display:none; position:absolute; width:600px; max-height:80vh; background:rgba(20,25,35,0.96); border:2px solid #666; color:white; padding:24px; z-index:25; overflow-y:auto;">
+        <h2 style="margin:0 0 20px;text-align:center;color:#ffd54f;">Одиночные миры</h2>
+        <div id="worldList"></div>
+        <button class="menu-btn" id="createWorldBtn" style="width:100%;">➕ Создать новый мир</button>
+        <button class="menu-btn" id="backToModeBtn" style="width:100%;">Назад</button>
+    </div>
+
     <div id="settings">
         <h2>Настройки</h2>
         <div class="tabs">
             <button class="tab-btn active" data-tab="graphics">Графика</button>
             <button class="tab-btn" data-tab="controls">Управление</button>
             <button class="tab-btn" data-tab="sound">Звук</button>
-            <button class="tab-btn" data-tab="textures">Текстуры</button>
-            <button class="tab-btn" data-tab="game">Игра</button>
         </div>
         <div class="panel active" id="panel-graphics">
             <div class="setting-row"><span>Дальность прорисовки (чанки)</span><input type="range" id="setRender" min="2" max="6" value="4"><span class="setting-value" id="valRender">4</span></div>
             <div class="setting-row"><span>Тени</span><input type="checkbox" id="setShadows" checked></div>
-            <div class="setting-row"><span>Разрешение</span><select id="setQuality"><option value="0.5">50% (быстро)</option><option value="0.75">75%</option><option value="1" selected>100%</option></select></div>
             <div class="setting-row"><span>Поле зрения</span><input type="range" id="setFov" min="60" max="100" value="75"><span class="setting-value" id="valFov">75</span></div>
         </div>
         <div class="panel" id="panel-controls">
             <div class="setting-row"><span>Чувствительность мыши</span><input type="range" id="setSens" min="1" max="10" value="5"><span class="setting-value" id="valSens">5</span></div>
             <div class="setting-row"><span>Инверсия оси Y</span><input type="checkbox" id="setInvert"></div>
-            <div class="setting-row"><span>Ходьба / прыжок</span><span>WASD / Пробел</span></div>
-            <div class="setting-row"><span>Инвентарь</span><span>E</span></div>
-            <div class="setting-row"><span>Меню</span><span>M</span></div>
-            <div class="setting-row"><span>Чат</span><span>T</span></div>
-            <div class="setting-row"><span>Таблица игроков</span><span>Tab</span></div>
-            <div class="setting-row"><span>Режим камеры</span><span>V</span></div>
-            <div class="setting-row"><span>Бинт</span><span>B</span></div>
         </div>
         <div class="panel" id="panel-sound">
             <div class="setting-row"><span>Громкость</span><input type="range" id="setVolume" min="0" max="100" value="60"><span class="setting-value" id="valVolume">60</span></div>
-            <div class="setting-row"><span>Проверить звук</span><button class="menu-btn" id="testSound" style="width:120px;margin:0;padding:6px;">▶ Тест</button></div>
-        </div>
-        <div class="panel" id="panel-textures">
-            <div class="setting-row"><span>Набор текстур</span><select id="texPack"><option value="classic">Классические</option></select></div>
-            <div class="setting-row"><span>Какой блок рисуем</span><select id="texBlock"></select></div>
-            <div class="setting-row"><span>Цвет кисти</span><input type="color" id="texColor" value="#88aa55"></div>
-            <canvas id="texView" width="16" height="16"></canvas>
-            <div class="inv-hint">Рисуй мышкой. Правая кнопка стирает.</div>
-            <div class="texbtns">
-                <button id="texClear">Стереть тайл</button>
-            </div>
-        </div>
-        <div class="panel" id="panel-game">
-            <div class="setting-row"><span>Режим игры</span><select id="setMode"><option value="survival">Выживание</option><option value="creative">Творческий</option></select></div>
-            <div class="setting-row"><span>Ваш никнейм</span><input type="text" id="setName" value="Игрок" maxlength="12"></div>
         </div>
         <button class="menu-btn back-btn" id="backBtn">Назад</button>
-    </div>
-    <div id="versionBar">Версия <b id="verLabel">1.0</b></div>
-</div>
-
-<div id="deathScreen">
-    <div style="text-align:center;color:white;">
-        <h1>☠️ Вы умерли</h1>
-        <button class="menu-btn" id="respawnBtn">Возродиться</button>
     </div>
 </div>
 
@@ -237,14 +184,36 @@ function safeLoad(name, def) {
     catch (e) { try { return JSON.parse(def); } catch (e2) { return null; } }
 }
 function safeSave(name, val) { try { localStorage.setItem(name, JSON.stringify(val)); } catch (e) {} }
+function safeRemove(name) { try { localStorage.removeItem(name); } catch (e) {} }
 
-// ================== НАСТРОЙКИ ==================
+// ================== СОСТОЯНИЕ ==================
 const settings = Object.assign(
-    { render: 4, shadows: true, quality: 1, fov: 75, sens: 5, invert: false, volume: 60, mode: 'survival', name: 'Игрок' },
+    { render: 4, shadows: true, fov: 75, sens: 5, invert: false, volume: 60, name: 'Игрок' },
     safeLoad('mineLegacy_settings', '{}') || {}
 );
 function saveSettings() { safeSave('mineLegacy_settings', settings); }
-let mode = settings.mode === 'creative' ? 'creative' : 'survival';
+
+let currentWorld = null; // 'single_1' | 'single_2' | 'online'
+let worldSeed = 0;
+
+// ================== МИРЫ (одиночные) ==================
+let worlds = safeLoad('mineLegacy_worlds', '[]') || [];
+if (!Array.isArray(worlds)) worlds = [];
+function saveWorlds() { safeSave('mineLegacy_worlds', worlds); }
+function getWorldById(id) { return worlds.find(w => w.id === id); }
+function createNewWorld() {
+    const id = 'single_' + Date.now();
+    const seed = Math.floor(Math.random() * 1000000);
+    const w = { id, seed, name: 'Мир ' + (worlds.length + 1), created: Date.now() };
+    worlds.push(w); saveWorlds();
+    return w;
+}
+function loadWorldState(worldId) {
+    return safeLoad('mineLegacy_state_' + worldId, 'null') || { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, inv: null, hotbar: null, backpack: null };
+}
+function saveWorldState(worldId, state) {
+    safeSave('mineLegacy_state_' + worldId, state);
+}
 
 // ================== ЗВУК ==================
 let audioCtx = null;
@@ -264,7 +233,7 @@ function playSound(freq, dur = 0.1, type = 'square') {
 const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x87ceeb, 40, 120);
 const camera = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 400); camera.rotation.order = 'YXZ';
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(settings.quality); renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.shadowMap.enabled = settings.shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
@@ -283,12 +252,6 @@ const sunMesh = new THREE.Mesh(new THREE.CircleGeometry(7, 24), new THREE.MeshBa
 const moonMesh = new THREE.Mesh(new THREE.CircleGeometry(5, 24), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, fog: false }));
 scene.add(sunMesh); scene.add(moonMesh);
 
-const starGeo = new THREE.BufferGeometry(); const starPos = [];
-for (let i = 0; i < 350; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u); starPos.push(r * Math.cos(a) * 230, Math.abs(u) * 230 + 5, r * Math.sin(a) * 230); }
-starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
-const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, transparent: true, opacity: 0, fog: false, sizeAttenuation: false });
-const stars = new THREE.Points(starGeo, starMat); scene.add(stars);
-
 const cloudGroup = new THREE.Group();
 for (let i = 0; i < 12; i++) { const cw = 6 + Math.random() * 10, cd = 4 + Math.random() * 8; const cloud = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.6, cd), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, fog: false })); cloud.position.set((Math.random() - 0.5) * 180, 24 + Math.random() * 5, (Math.random() - 0.5) * 180); cloudGroup.add(cloud); }
 scene.add(cloudGroup);
@@ -300,10 +263,6 @@ function drawTile(i, base, spread, topStrip, pattern) {
     for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) {
         let col = base.slice(); if (topStrip && y < 4) col = topStrip.slice();
         if (pattern === 'planks' && y % 5 === 4) col = col.map(c => c * 0.72);
-        if (pattern === 'craft' && (x < 2 || x > 13 || y < 2 || y > 13 || (y === 8))) col = col.map(c => c * 0.6);
-        if (pattern === 'furnace' && x >= 4 && x <= 11 && y >= 7 && y <= 13) col = [40, 38, 36];
-        if (pattern === 'glass') { col = [205, 232, 240]; if (x === 0 || x === 15 || y === 0 || y === 15) col = [150, 190, 205]; if (x === 5 && y > 2 && y < 13) col = [235, 248, 252]; }
-        if (pattern === 'sand' && (x + y) % 7 === 0) col = col.map(c => c * 0.92);
         if (pattern === 'brick') { if (y % 4 === 3) col = col.map(c => c * 0.6); else if ((x + (y < 8 ? 0 : 4)) % 8 === 0) col = col.map(c => c * 0.6); }
         const k = (Math.random() - 0.5) * spread; actx.fillStyle = 'rgb(' + cl255(col[0] + k) + ',' + cl255(col[1] + k) + ',' + cl255(col[2] + k) + ')'; actx.fillRect(i * 16 + x, y, 1, 1);
     }
@@ -312,9 +271,8 @@ function drawDefaultAtlas() {
     actx.clearRect(0, 0, atlasCanvas.width, atlasCanvas.height);
     drawTile(0, [110, 168, 68], 40); drawTile(1, [134, 96, 67], 30, [106, 170, 64]); drawTile(2, [134, 96, 67], 30);
     drawTile(3, [125, 125, 125], 30); drawTile(4, [102, 81, 50], 25); drawTile(5, [58, 122, 44], 50);
-    drawTile(6, [168, 134, 82], 20, null, 'planks'); drawTile(7, [219, 203, 142], 20, null, 'sand');
-    drawTile(8, [205, 232, 240], 4, null, 'glass'); drawTile(9, [168, 134, 82], 20, null, 'craft');
-    drawTile(10, [125, 125, 125], 30, null, 'furnace'); drawTile(11, [95, 95, 95], 14, null, 'brick');
+    drawTile(6, [168, 134, 82], 20); drawTile(7, [219, 203, 142], 20); drawTile(8, [205, 232, 240], 4);
+    drawTile(9, [168, 134, 82], 20); drawTile(10, [125, 125, 125], 30); drawTile(11, [95, 95, 95], 14);
 }
 drawDefaultAtlas();
 const atlasTex = new THREE.CanvasTexture(atlasCanvas);
@@ -323,6 +281,38 @@ const chunkMaterial = new THREE.MeshStandardMaterial({ map: atlasTex, vertexColo
 const waterMat = new THREE.MeshStandardMaterial({ color: 0x2a6dbd, transparent: true, opacity: 0.55, roughness: 0.15, metalness: 0.3, side: THREE.DoubleSide });
 const BLOCK_NAMES = { 1: 'Трава', 2: 'Земля', 3: 'Камень', 4: 'Бревно', 5: 'Листва', 6: 'Доски', 7: 'Песок', 8: 'Стекло', 9: 'Верстак', 10: 'Печка', 11: 'Кирпич' };
 const BLOCK_ICONS = { 1: '🟩', 2: '🟫', 3: '⬜', 4: '🪵', 5: '🌿', 6: '🟧', 7: '🟨', 8: '🔷', 9: '🛠️', 10: '🔥', 11: '🧱' };
+
+// ================== МИР ==================
+const CH = 16; const SEA = 2;
+let edits = new Map(); let editsMaxY = new Map(); let heightCache = new Map(); let treeCache = new Map(); let chunks = new Map();
+let editsDirty = false;
+
+function terrainHeight(x, z) {
+    const k = x + ',' + z; let v = heightCache.get(k);
+    if (v === undefined) { let h = 3.5 + 2.4 * Math.sin(x * 0.12 + worldSeed * 0.01) * Math.cos(z * 0.10 + worldSeed * 0.01) + 1.8 * Math.sin((x + z) * 0.06 + worldSeed * 0.02) + 1.2 * Math.cos(x * 0.28 + z * 0.21 + worldSeed * 0.03); v = Math.max(0, Math.min(10, Math.floor(h))); heightCache.set(k, v); }
+    return v;
+}
+function pseudoRandom(x, z) { const n = Math.sin(x * 127.1 + z * 311.7 + worldSeed) * 43758.5453; return n - Math.floor(n); }
+function isTree(x, z) {
+    if (Math.abs(x) < 4 && Math.abs(z) < 4) return false; if (terrainHeight(x, z) <= SEA) return false;
+    const k = x + ',' + z; if (treeCache.has(k)) return treeCache.get(k);
+    const r = pseudoRandom(x, z) > 0.985; treeCache.set(k, r); return r;
+}
+function getBlock(x, y, z) {
+    if (y < 0) return 3; const k = x + ',' + y + ',' + z; if (edits.has(k)) return edits.get(k);
+    const h = terrainHeight(x, z);
+    if (y <= h) { if (y === h) return h <= SEA + 1 ? 7 : 1; if (y >= h - 2) return 2; return 3; }
+    for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+        const tx = x + dx, tz = z + dz; if (!isTree(tx, tz)) continue;
+        const b = terrainHeight(tx, tz) + 1;
+        if (dx === 0 && dz === 0 && y >= b && y <= b + 3) return 4;
+        if (y === b + 3 && Math.abs(dx) + Math.abs(dz) <= 3) return 5;
+        if (y === b + 4 && Math.abs(dx) <= 1 && Math.abs(dz) <= 1) return 5;
+        if (dx === 0 && dz === 0 && y === b + 5) return 5;
+    }
+    return 0;
+}
+function groundHeight(x, z) { for (let y = 40; y >= 0; y--) if (getBlock(x, y, z) !== 0) return y + 1; return SEA + 1; }
 
 // ================== МИР ==================
 const CH = 16; const SEA = 2; const edits = new Map(); const editsMaxY = new Map(); const heightCache = new Map(); const treeCache = new Map(); const chunks = new Map();

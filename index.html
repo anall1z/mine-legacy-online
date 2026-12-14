@@ -333,7 +333,7 @@ function startWorld(w){
     if (st.backpack) backpack = st.backpack;
     if (st.hotbar) hotbarItems = st.hotbar;
     stats.hp = 100; stats.hunger = 100; stats.thirst = 100;
-    const sy = groundHeight(0, 0) + 1.5;
+    const sy = 10;
     player.feet.set(0, sy, 0);
     player.velocityY = 0;
     player.onGround = false;

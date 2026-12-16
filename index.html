@@ -278,7 +278,6 @@ const pArmL=playerLimb(0.2,0.7,0.2,shirtMat,-0.38,1.45),pArmR=playerLimb(0.2,0.7
 const hitbox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.6,1.8,0.6)),new THREE.LineBasicMaterial({color:0xff5555}));hitbox.visible=false;scene.add(hitbox);
 
 const blocker=document.getElementById('blocker'),menuEl=document.getElementById('menu'),settingsEl=document.getElementById('settings');
-const modeWindow=document.getElementById('modeWindow'),singleWindow=document.getElementById('singleWindow'),onlineWindow=document.getElementById('onlineWindow');
 function showScreen(el){[menuEl,settingsEl,modeWindow,singleWindow,onlineWindow].forEach(x=>{if(x)x.style.display='none';});if(el)el.style.display='block';}
 const modeWindow=document.getElementById('modeWindow'),singleWindow=document.getElementById('singleWindow'),onlineWindow=document.getElementById('onlineWindow'),worldListEl=document.getElementById('worldList');
 let locked=false;let mode='survival';

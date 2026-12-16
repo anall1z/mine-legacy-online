@@ -278,6 +278,8 @@ const pArmL=playerLimb(0.2,0.7,0.2,shirtMat,-0.38,1.45),pArmR=playerLimb(0.2,0.7
 const hitbox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.6,1.8,0.6)),new THREE.LineBasicMaterial({color:0xff5555}));hitbox.visible=false;scene.add(hitbox);
 
 const blocker=document.getElementById('blocker'),menuEl=document.getElementById('menu'),settingsEl=document.getElementById('settings');
+const modeWindow=document.getElementById('modeWindow'),singleWindow=document.getElementById('singleWindow'),onlineWindow=document.getElementById('onlineWindow');
+function showScreen(el){[menuEl,settingsEl,modeWindow,singleWindow,onlineWindow].forEach(x=>{if(x)x.style.display='none';});if(el)el.style.display='block';}
 const modeWindow=document.getElementById('modeWindow'),singleWindow=document.getElementById('singleWindow'),onlineWindow=document.getElementById('onlineWindow'),worldListEl=document.getElementById('worldList');
 let locked=false;let mode='survival';
 function showScreen(el){[menuEl,settingsEl,modeWindow,singleWindow,onlineWindow].forEach(x=>x.style.display='none');if(el)el.style.display='block';}
@@ -408,7 +410,7 @@ skyDome.position.copy(camera.position);
 if(locked&&!dead&&(currentWorld||loggedIn)){
 const flying=mode==='creative';const inWater=!flying?isInWater():false;
 const dir=new THREE.Vector3();if(keys['KeyW'])dir.z-=1;if(keys['KeyS'])dir.z+=1;if(keys['KeyA'])dir.x-=1;if(keys['KeyD'])dir.x+=1;const moving=dir.length()>0;
-if(moving){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const speed=(flying?8:inWater?2.2:4.5)*dt;const p=player.feet;const nx=p.x+dir.x*speed,nz=p.z+dir.z*speed;if(!collides(nx,p.y,p.z))p.x=nx;if(!collides(p.x,p.y,nz))p.z=nz;}
+if(moving){dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const speed=(flying?8:inWater?2.2:6.5)*dt;const p=player.feet;const nx=p.x+dir.x*speed,nz=p.z+dir.z*speed;if(!collides(nx,p.y,p.z))p.x=nx;if(!collides(p.x,p.y,nz))p.z=nz;}
 if(flying){let vy=0;if(keys['Space'])vy=6;if(keys['ShiftLeft'])vy=-6;if(vy!==0){const ny=player.feet.y+vy*dt;if(!collides(player.feet.x,ny,player.feet.z))player.feet.y=ny;}player.velocityY=0;}
 else{if(keys['Space']&&player.onGround){player.velocityY=9;player.onGround=false;}player.velocityY-=(inWater?10:26)*dt;if(inWater)player.velocityY=Math.max(player.velocityY,-2.5);const newY=player.feet.y+player.velocityY*dt;if(!collides(player.feet.x,newY,player.feet.z)){player.feet.y=newY;player.onGround=false;}else{if(player.velocityY<0){player.feet.y=Math.floor(newY)+1;player.onGround=true;}player.velocityY=0;}}
 camera.position.set(player.feet.x,player.feet.y+1.6,player.feet.z);

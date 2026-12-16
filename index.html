@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Mine Legacy v2.2</title>
+<title>Mine Legacy v3.0</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;font-family:Arial,sans-serif;touch-action:none}canvas{display:block}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}
 #errorBox{display:none;position:absolute;top:0;left:0;right:0;z-index:100;background:#b71c1c;color:#fff;padding:10px 14px;font-size:14px;font-family:monospace;white-space:pre-wrap}
 #blocker{position:absolute;width:100%;height:100%;background:rgba(10,15,25,.85);display:flex;justify-content:center;align-items:center;z-index:20}
 #menu{text-align:center;color:#fff}#menu h1{font-size:52px;margin:0 0 8px;letter-spacing:4px;text-shadow:3px 3px 0 #2a2a2a}
@@ -74,6 +75,7 @@
 #btnMenu{right:110px;top:110px}
 #btnChat{right:190px;top:110px}
 #btnTab{right:270px;top:110px}
+#btnFull{right:350px;top:110px}
 @media (max-width:700px){
   #menu h1{font-size:36px}
   .menu-btn{width:80vw}
@@ -109,15 +111,17 @@
   <div class="mobBtn" id="btnMenu">☰</div>
   <div class="mobBtn" id="btnChat">💬</div>
   <div class="mobBtn" id="btnTab">👥</div>
+  <div class="mobBtn" id="btnFull">⛶</div>
 </div>
 
 <div id="blocker">
 <div id="menu">
 <h1>MINE LEGACY</h1>
-<div class="subtitle">Версия <span id="currentVersion">2.2</span></div>
+<div class="subtitle">Версия <span id="currentVersion">3.0</span></div>
 <button class="menu-btn" id="playBtn">Играть</button>
 <button class="menu-btn" id="settingsBtn">Настройки</button>
 <button class="menu-btn" id="exitBtn">Выход</button>
+<button class="menu-btn" id="fullBtn">⛶ Во весь экран</button>
 </div>
 <div id="statusBar"><span id="onlineStatus" class="offline">● Оффлайн</span></div>
 
@@ -151,6 +155,7 @@
 <div class="setting-row"><span>Тени</span><input type="checkbox" id="setShadows" checked></div>
 <div class="setting-row"><span>Поле зрения</span><input type="range" id="setFov" min="60" max="100" value="75"><span class="setting-value" id="valFov">75</span></div>
 <div class="setting-row"><span>Чувствительность</span><input type="range" id="setSens" min="1" max="10" value="5"><span class="setting-value" id="valSens">5</span></div>
+<div class="setting-row"><span>Громкость</span><input type="range" id="setVolume" min="0" max="100" value="60"><span class="setting-value" id="valVolume">60</span></div>
 <button class="menu-btn back-btn" id="backBtn">Назад</button>
 </div>
 </div>
@@ -175,7 +180,7 @@
 if(typeof THREE==='undefined'){document.write('<script src="https://unpkg.com/three@0.128.0/build/three.min.js"><\/script>');}
 </script>
 <script>
-if(typeof THREE==='undefined'){document.getElementById('errorBox').style.display='block';document.getElementById('errorBox').textContent='Не удалось загрузить Three.js (Ctrl+F5).';throw new Error('THREE not loaded');}
+if(typeof THREE==='undefined'){document.getElementById('errorBox').style.display='block';document.getElementById('errorBox').textContent='Не удалось загрузить Three.js. Разреши сайту хранение или обнови (Ctrl+F5).';throw new Error('THREE not loaded');}
 
 function safeLoad(n,d){try{const r=localStorage.getItem(n);if(r===null)return JSON.parse(d);return JSON.parse(r);}catch(e){try{return JSON.parse(d);}catch(e2){return null;}}}
 function safeSave(n,v){try{localStorage.setItem(n,JSON.stringify(v));}catch(e){}}
@@ -196,6 +201,8 @@ function saveWorldState(id,st){safeSave('mineLegacy_state_'+id,st);}
 
 let audioCtx=null;
 function playSound(freq,dur=0.1,type='square'){if(settings.volume<=0)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.value=freq;gain.gain.value=settings.volume/100*0.15;gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+dur);}catch(e){}}
+function chirp(){playSound(1800+Math.random()*1200,0.08,'sine');setTimeout(()=>playSound(2200+Math.random()*1000,0.06,'sine'),100);}
+setInterval(()=>{if(Math.random()<0.25)chirp();},3000);
 
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x87ceeb,40,120);
 const camera=new THREE.PerspectiveCamera(settings.fov,innerWidth/innerHeight,0.1,400);camera.rotation.order='YXZ';
@@ -325,6 +332,10 @@ document.getElementById('backToModeBtn2').addEventListener('click',()=>showScree
 document.getElementById('singleBtn').addEventListener('click',()=>{renderWorldList();showScreen(singleWindow);});
 document.getElementById('onlineBtn').addEventListener('click',()=>{showScreen(onlineWindow);});
 
+// Фуллскрин
+function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}else{document.exitFullscreen&&document.exitFullscreen();}}
+document.getElementById('fullBtn').addEventListener('click',toggleFullscreen);
+
 function renderWorldList(){worldListEl.innerHTML='';if(!worlds.length){worldListEl.innerHTML='<div style="color:#aaa;text-align:center;padding:10px;">Миров нет. Создай первый!</div>';return;}worlds.forEach(w=>{const row=document.createElement('div');row.className='world-row';row.innerHTML='<span>🌳 '+w.name+'</span>';const play=document.createElement('button');play.textContent='Играть';play.addEventListener('click',()=>startWorld(w));const del=document.createElement('button');del.className='del';del.textContent='Удалить';del.addEventListener('click',()=>{if(confirm('Удалить?')){worlds=worlds.filter(x=>x.id!==w.id);saveWorlds();safeRemove('mineLegacy_state_'+w.id);renderWorldList();}});row.appendChild(play);row.appendChild(del);worldListEl.appendChild(row);});}
 document.getElementById('createWorldBtn').addEventListener('click',()=>{const w=createNewWorld();renderWorldList();startWorld(w);});
 
@@ -343,7 +354,8 @@ function startWorld(w){
     blocker.style.display='none';
     document.getElementById('skinPanel').style.display='none';
     for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)rebuildChunk(dx,dz);
-    if(isTouch){locked=true;}else{document.body.requestPointerLock();}
+    locked=true;
+    if(!isTouch)document.body.requestPointerLock();
 }
 function saveCurrentState(){if(!currentWorld)return;saveWorldState(currentWorld,{x:player.feet.x,y:player.feet.y,z:player.feet.z,yaw,pitch,inv,backpack,hotbar:hotbarItems});}
 
@@ -382,11 +394,8 @@ document.addEventListener('mousedown',e=>{if(!locked||uiOpen||chatActive)return;
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.querySelectorAll('.closeX').forEach(x=>x.addEventListener('click',()=>{closePanels();blocker.style.display='block';showScreen(menuEl);}));
 
-let cameraMode=0;
-function lookDir(){return new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));}
 function collidesBox(px,py,pz,r,h){for(let x=Math.floor(px-r);x<=Math.floor(px+r);x++)for(let z=Math.floor(pz-r);z<=Math.floor(pz+r);z++)for(let y=Math.floor(py);y<=Math.floor(py+h);y++)if(getBlock(x,y,z))return true;return false;}
 function collides(px,py,pz){return collidesBox(px,py,pz,0.3,1.8);}
-function placeCamera(eye,dir,maxDist){let d=maxDist;while(d>0.7){const p=eye.clone().addScaledVector(dir,d);if(!collidesBox(p.x,p.y,p.z,0.15,0.15))break;d-=0.3;}camera.position.copy(eye).addScaledVector(dir,d);camera.lookAt(eye.x,eye.y,eye.z);}
 let debugOn=false,fps=0,frameCount=0,fpsTime=0;const debugEl=document.getElementById('debug');
 function updateDebug(dt){frameCount++;fpsTime+=dt;if(fpsTime>=0.5){fps=Math.round(frameCount/fpsTime);frameCount=0;fpsTime=0;if(debugOn){debugEl.textContent='Mine Legacy Debug\nFPS: '+fps+'\nПозиция: '+player.feet.x.toFixed(1)+', '+player.feet.y.toFixed(1)+', '+player.feet.z.toFixed(1)+'\nЧанков: '+chunks.size;}}}
 function isInWater(){const p=player.feet;const x=Math.floor(p.x),z=Math.floor(p.z);const fb=getBlock(x,Math.floor(p.y+0.1),z);const wb=getBlock(x,Math.floor(p.y+0.8),z);return fb===0&&wb===0&&p.y+0.8<=SEA+0.95&&p.y+0.1>SEA-2;}
@@ -438,7 +447,7 @@ function updateEnemies(dt){if(!currentWorld)return;if(nightFactor>0.6&&enemies.l
 const ONLINE_URL=(location.protocol==='https:'?'wss://':'ws://')+location.host;
 let ws=null,myId=null,loggedIn=false;
 const onlinePlayers=new Map();
-function loginOrRegister(isRegister){const login=document.getElementById('loginInp').value.trim();const pass=document.getElementById('passInp').value;const msg=document.getElementById('authMsg');if(!login||login.length<2){msg.textContent='Введите логин';return;}if(!pass||pass.length<3){msg.textContent='Введите пароль';return;}try{ws=new WebSocket(ONLINE_URL);ws.onopen=()=>{ws.send(JSON.stringify({type:isRegister?'register':'login',login,pass}));};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='auth_ok'){loggedIn=true;myId=d.id;settings.name=login;saveSettings();document.getElementById('onlineStatus').textContent='● Онлайн';document.getElementById('onlineStatus').className='online';blocker.style.display='none';document.getElementById('skinPanel').style.display='none';if(isTouch){locked=true;}else{document.body.requestPointerLock();}if(d.blocks){d.blocks.forEach(b=>{const k=b.x+','+b.y+','+b.z;edits.set(k,b.b);rebuildAround(b.x,b.z);});}}else if(d.type==='auth_err'){msg.textContent=d.msg||'Ошибка';ws.close();}else if(d.type==='chat'){addChatMsg(d.name,d.text);}else if(d.type==='move'){let rp=onlinePlayers.get(d.id);if(!rp){rp=addRemotePlayer(d);}rp.target.set(d.x,d.y,d.z);rp.yaw=d.yaw;}else if(d.type==='leave'){const rp=onlinePlayers.get(d.id);if(rp){scene.remove(rp.group);onlinePlayers.delete(d.id);}}else if(d.type==='block'){const k=d.x+','+d.y+','+d.z;edits.set(k,d.b);rebuildAround(d.x,d.z);}};ws.onclose=()=>{document.getElementById('onlineStatus').textContent='● Оффлайн';document.getElementById('onlineStatus').className='offline';};}catch(e){msg.textContent='Сервер недоступен';}}
+function loginOrRegister(isRegister){const login=document.getElementById('loginInp').value.trim();const pass=document.getElementById('passInp').value;const msg=document.getElementById('authMsg');if(!login||login.length<2){msg.textContent='Введите логин';return;}if(!pass||pass.length<3){msg.textContent='Введите пароль';return;}try{ws=new WebSocket(ONLINE_URL);ws.onopen=()=>{ws.send(JSON.stringify({type:isRegister?'register':'login',login,pass}));};ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='auth_ok'){loggedIn=true;myId=d.id;settings.name=login;saveSettings();document.getElementById('onlineStatus').textContent='● Онлайн';document.getElementById('onlineStatus').className='online';blocker.style.display='none';document.getElementById('skinPanel').style.display='none';locked=true;if(!isTouch)document.body.requestPointerLock();if(d.blocks){d.blocks.forEach(b=>{const k=b.x+','+b.y+','+b.z;edits.set(k,b.b);rebuildAround(b.x,b.z);});}}else if(d.type==='auth_err'){msg.textContent=d.msg||'Ошибка';ws.close();}else if(d.type==='chat'){addChatMsg(d.name,d.text);}else if(d.type==='move'){let rp=onlinePlayers.get(d.id);if(!rp){rp=addRemotePlayer(d);}rp.target.set(d.x,d.y,d.z);rp.yaw=d.yaw;}else if(d.type==='leave'){const rp=onlinePlayers.get(d.id);if(rp){scene.remove(rp.group);onlinePlayers.delete(d.id);}}else if(d.type==='block'){const k=d.x+','+d.y+','+d.z;edits.set(k,d.b);rebuildAround(d.x,d.z);}};ws.onclose=()=>{document.getElementById('onlineStatus').textContent='● Оффлайн';document.getElementById('onlineStatus').className='offline';};}catch(e){msg.textContent='Сервер недоступен';}}
 document.getElementById('loginBtn').addEventListener('click',()=>loginOrRegister(false));
 document.getElementById('regBtn').addEventListener('click',()=>loginOrRegister(true));
 function addChatMsg(name,text){const d=document.createElement('div');d.className='chat-msg';d.innerHTML='<b>'+name+':</b> '+text;document.getElementById('chatContainer').appendChild(d);setTimeout(()=>d.remove(),8000);}
@@ -468,6 +477,7 @@ if(isTouch){
     document.getElementById('btnMenu').addEventListener('touchstart',e=>{e.preventDefault();locked=false;blocker.style.display='block';showScreen(menuEl);},{passive:false});
     document.getElementById('btnChat').addEventListener('touchstart',e=>{e.preventDefault();chatActive=true;chatInput.style.display='block';chatInput.focus();},{passive:false});
     document.getElementById('btnTab').addEventListener('touchstart',e=>{e.preventDefault();const t=document.getElementById('tabMenu');if(t.style.display==='block')t.style.display='none';else{t.style.display='block';updateTabMenu();}},{passive:false});
+    document.getElementById('btnFull').addEventListener('touchstart',e=>{e.preventDefault();toggleFullscreen();},{passive:false});
     let lookId=null,lookLastX=0,lookLastY=0;
     document.addEventListener('touchstart',e=>{for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY);if(el&&(el.closest('#joyBase')||el.closest('.mobBtn')||el.closest('#invPanel')||el.closest('#menu')||el.closest('#modeWindow')||el.closest('#singleWindow')||el.closest('#onlineWindow')||el.closest('#settings')||el.closest('#blocker')))continue;if(lookId===null){lookId=t.identifier;lookLastX=t.clientX;lookLastY=t.clientY;}}},{passive:false});
     document.addEventListener('touchmove',e=>{if(lookId===null)return;for(const t of e.changedTouches){if(t.identifier!==lookId)continue;const dx=t.clientX-lookLastX,dy=t.clientY-lookLastY;lookLastX=t.clientX;lookLastY=t.clientY;const sens=settings.sens*0.004;yaw-=dx*sens;pitch-=dy*sens*(settings.invert?-1:1);pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch));}},{passive:false});
@@ -489,7 +499,7 @@ if(flying){let vy=0;if(keys['Space'])vy=6;if(keys['ShiftLeft'])vy=-6;if(vy!==0){
 else{if(keys['Space']&&player.onGround){player.velocityY=9;player.onGround=false;}player.velocityY-=(inWater?10:26)*dt;if(inWater)player.velocityY=Math.max(player.velocityY,-2.5);const newY=player.feet.y+player.velocityY*dt;if(!collides(player.feet.x,newY,player.feet.z)){player.feet.y=newY;player.onGround=false;}else{if(player.velocityY<0){player.feet.y=Math.floor(newY)+1;player.onGround=true;}player.velocityY=0;}}
 camera.position.set(player.feet.x,player.feet.y+1.6,player.feet.z);
 if(!uiOpen){centerRay();const list=[];chunks.forEach(c=>{if(c.mesh)list.push(c.mesh);});const hits=raycaster.intersectObjects(list);if(hits.length){highlight.visible=true;highlight.position.set(Math.floor(hits[0].point.x-hits[0].face.normal.x*0.5)+0.5,Math.floor(hits[0].point.y-hits[0].face.normal.y*0.5)+0.5,Math.floor(hits[0].point.z-hits[0].face.normal.z*0.5)+0.5);}else highlight.visible=false;}else highlight.visible=false;
-if(cameraMode===0)camera.rotation.set(pitch,yaw,0);else{const eye=new THREE.Vector3(player.feet.x,player.feet.y+1.6,player.feet.z);const ld=lookDir();if(cameraMode===1)placeCamera(eye,ld,3);else placeCamera(eye,ld.clone().negate(),4);}
+camera.rotation.set(pitch,yaw,0);
 playerModel.position.copy(player.feet);playerModel.rotation.y=yaw;
 survivalTick(dt,moving,inWater);updateEnemies(dt);
 saveTimer-=dt;if(saveTimer<=0){saveCurrentState();saveTimer=3;}

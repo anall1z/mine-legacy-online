@@ -63,7 +63,7 @@ canvas{display:block}
 .skin-row{display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-size:13px;gap:6px}
 .skin-row input[type=color]{width:60px;height:28px;border:1px solid #555;background:#222}
 /* Мобильное управление */
-#mobileUI{display:none;position:absolute;inset:0;z-index:15;pointer-events:none}
+#mobileUI{display:none;position:absolute;inset:0;z-index:1;pointer-events:none}
 #joyBase{position:absolute;left:30px;bottom:120px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);pointer-events:auto}
 #joyKnob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.5)}
 .mobBtn{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:24px;display:flex;justify-content:center;align-items:center;pointer-events:auto;user-select:none}
@@ -356,6 +356,7 @@ function startWorld(w){
     for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)rebuildChunk(dx,dz);
     locked=true;
     if(!isTouch)document.body.requestPointerLock();
+    if(isTouch) document.getElementById('mobileUI').style.display='block';
 }
 function saveCurrentState(){if(!currentWorld)return;saveWorldState(currentWorld,{x:player.feet.x,y:player.feet.y,z:player.feet.z,yaw,pitch,inv,backpack,hotbar:hotbarItems});}
 
@@ -370,9 +371,10 @@ document.addEventListener('keydown',e=>{
         return;
     }
     if(e.code==='KeyM'){
-        if(uiOpen){closePanels();blocker.style.display='block';showScreen(menuEl);return;}
-        document.exitPointerLock();blocker.style.display='block';showScreen(menuEl);return;
-    }
+    if(isTouch) document.getElementById('mobileUI').style.display='none';
+    if(uiOpen){closePanels();blocker.style.display='block';showScreen(menuEl);return;}
+    document.exitPointerLock();blocker.style.display='block';showScreen(menuEl);return;
+}
     if(uiOpen){if(e.code==='KeyE'){closePanels();document.body.requestPointerLock();}return;}
     if(e.code==='KeyT'&&locked){chatActive=true;chatInput.style.display='block';chatInput.focus();document.exitPointerLock();return;}
     keys[e.code]=true;
@@ -457,7 +459,7 @@ setInterval(()=>{onlinePlayers.forEach(rp=>{rp.group.position.lerp(rp.target,0.2
 function updateTabMenu(){const l=document.getElementById('tabList');if(!l)return;l.innerHTML='<div class="tab-player-row"><span>👤 '+settings.name+' (Вы)</span><span class="ping-good">0 ms</span></div>';onlinePlayers.forEach((rp,id)=>{const row=document.createElement('div');row.className='tab-player-row';row.innerHTML='<span>👤 Игрок '+id+'</span><span class="ping-good">— ms</span>';l.appendChild(row);});}
 
 // ================== МОБИЛЬНОЕ УПРАВЛЕНИЕ ==================
-if(isTouch){
+if(isTouch && currentWorld){
     document.getElementById('mobileUI').style.display='block';
     const joyBase=document.getElementById('joyBase');
     const joyKnob=document.getElementById('joyKnob');
@@ -474,7 +476,7 @@ if(isTouch){
     mobPress('btnMine',on=>{if(on)doMine();});
     mobPress('btnPlace',on=>{if(on)doPlace();});
     document.getElementById('btnInv').addEventListener('touchstart',e=>{e.preventDefault();if(invPanel.style.display==='block')closePanels();else{openPanel(invPanel);refreshInvPanel();}},{passive:false});
-    document.getElementById('btnMenu').addEventListener('touchstart',e=>{e.preventDefault();locked=false;blocker.style.display='block';showScreen(menuEl);},{passive:false});
+    document.getElementById('btnMenu').addEventListener('touchstart',e=>{e.preventDefault();locked=false;if(isTouch)document.getElementById('mobileUI').style.display='none';blocker.style.display='block';showScreen(menuEl);},{passive:false});
     document.getElementById('btnChat').addEventListener('touchstart',e=>{e.preventDefault();chatActive=true;chatInput.style.display='block';chatInput.focus();},{passive:false});
     document.getElementById('btnTab').addEventListener('touchstart',e=>{e.preventDefault();const t=document.getElementById('tabMenu');if(t.style.display==='block')t.style.display='none';else{t.style.display='block';updateTabMenu();}},{passive:false});
     document.getElementById('btnFull').addEventListener('touchstart',e=>{e.preventDefault();toggleFullscreen();},{passive:false});
